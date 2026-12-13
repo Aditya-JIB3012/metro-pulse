@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Namma Metro Live Map | Bengaluru Metro Tracker</title>
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="map"></div>
+
+  <!-- Top Left: Search Trigger & Panel -->
+  <div class="top-left">
+    <button id="searchToggleBtn" class="pill-btn icon-text-btn" title="Search stations or lines">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="8"></circle>
+        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+      </svg>
+      <span data-i18n="search">Search</span>
+    </button>
+  </div>
+
+  <!-- Left Slide-Over Panel (Search / Station / Train / Line Details) -->
+  <aside id="sidePanel" class="side-panel hidden">
+    <div class="side-panel-header">
+      <div class="side-panel-title-wrap">
+        <h2 id="panelTitle">Namma Metro</h2>
+        <span id="panelSubtitle" class="panel-subtitle">Bengaluru Metro Rail</span>
+      </div>
+      <button id="closePanelBtn" class="icon-btn" title="Close">✕</button>
+    </div>
+
+    <div id="searchBoxWrap" class="search-box-wrap">
+      <input id="searchInput" type="text" placeholder="Search station, line, or destination…" autocomplete="off" />
+      <div class="quick-chips" id="quickChips">
+        <button class="chip" data-query="Majestic">Majestic</button>
+        <button class="chip" data-query="Indiranagar">Indiranagar</button>
+        <button class="chip" data-query="RV Road">RV Road</button>
+        <button class="chip" data-query="Silk Board">Silk Board</button>
+        <button class="chip" data-query="Whitefield">Whitefield</button>
+      </div>
+    </div>
+
+    <div id="panelBody" class="panel-body"></div>
+  </aside>
+
+  <!-- Top Center: Live/Simulated Train Counter & Clock -->
+  <div class="top-center">
+    <div class="status-pill" id="statusPill">
+      <span class="pulse-dot"></span>
+      <span class="status-label" data-i18n="scheduled">SCHEDULED</span>
+      <strong id="activeTrainCount">0</strong>
+      <span data-i18n="trains">trains</span>
+      <span class="divider">·</span>
+      <span id="simClock" class="sim-clock">--:--:--</span>
+    </div>
+    <button id="timeControlsToggle" class="pill-btn compact-btn" title="Time & Simulation Speed">
+      ⏱ <span id="speedBadge">1×</span>
+    </button>
+  </div>
+
+  <!-- Time Controls Popover -->
+  <div id="timePopover" class="popover hidden">
+    <div class="popover-title">Schedule Simulation</div>
+    <p class="popover-note">Positions are simulated from official BMRCL GTFS timetables (no public live GPS feed exists).</p>
+    <div class="control-row">
+      <label>Service Day</label>
+      <select id="serviceSelect">
+        <option value="auto">Auto (Today)</option>
+        <option value="weekday">Weekday (Tue–Sat)</option>
+        <option value="monday">Monday</option>
+        <option value="sunday">Sunday</option>
+      </select>
+    </div>
+    <div class="control-row">
+      <label>Speed</label>
+      <div class="seg-btns" id="speedBtns">
+        <button data-speed="1" class="active">1×</button>
+        <button data-speed="10">10×</button>
+        <button data-speed="60">60×</button>
+      </div>
+    </div>
+    <div class="control-row">
+      <label>Time of Day: <strong id="scrubTimeLabel">Live</strong></label>
+      <input type="range" id="timeScrubber" min="18000" max="86400" step="60" value="43200" />
+    </div>
+    <button id="resetLiveBtn" class="secondary-btn full-width">Reset to Current IST Time</button>
+  </div>
+
+  <!-- Top Right: Language & Info -->
+  <div class="top-right">
+    <button id="langToggleBtn" class="pill-btn" title="Toggle English / Kannada">En / ಕ</button>
+    <button id="aboutBtn" class="pill-btn" title="Data sources & how this works">ⓘ Sources</button>
+  </div>
+
+  <!-- Bottom Left/Center: Line Filters -->
+  <div class="bottom-bar">
+    <div class="filter-pills" id="lineFilters">
+      <!-- Populated dynamically -->
+    </div>
+  </div>
+
+  <!-- Bottom Right: Map Controls -->
+  <div class="bottom-right">
+    <button id="locateBtn" class="circle-btn" title="My location">⌖</button>
+    <button id="layersToggleBtn" class="pill-btn" title="Map layers">Layers</button>
+    <div class="zoom-group">
+      <button id="zoomInBtn" class="circle-btn" title="Zoom in">+</button>
+      <button id="zoomOutBtn" class="circle-btn" title="Zoom out">−</button>
+    </div>
+  </div>
+
+  <!-- Layers Menu Popover -->
+  <div id="layersPopover" class="popover layers-popover hidden">
+    <div class="popover-title">Map Layers</div>
+    <label class="toggle-row"><input type="checkbox" id="layerTrains" checked /> <span>Metro trains (simulated)</span></label>
+    <label class="toggle-row"><input type="checkbox" id="layerLines" checked /> <span>Metro lines</span></label>
+    <label class="toggle-row"><input type="checkbox" id="layerStations" checked /> <span>Stations</span></label>
+    <label class="toggle-row"><input type="checkbox" id="layerLabels" checked /> <span>Station names</span></label>
+    <label class="toggle-row"><input type="checkbox" id="layerDark" /> <span>Dark map</span></label>
+  </div>
+
+  <!-- Sources / About Modal -->
+  <div id="aboutModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>About Namma Metro Live Map</h3>
+        <button id="closeAboutBtn" class="icon-btn">✕</button>
+      </div>
+      <div class="modal-body">
+        <p><strong>Schedule-Simulated Tracker:</strong> Unlike BMTC buses, BMRCL does not publish a public real-time train GPS or signaling feed. Train positions, speeds, and countdowns here are computed in real time from official BMRCL schedules.</p>
+        <h4>Data Sources</h4>
+        <ul>
+          <li><strong>Timetables, Routes &amp; Stops:</strong> <a href="https://github.com/Vonter/bmrcl-gtfs" target="_blank" rel="noopener">Vonter/bmrcl-gtfs</a> (unofficial BMRCL GTFS derived from official schedules &amp; OpenStreetMap).</li>
+          <li><strong>Base Map:</strong> <a href="https://openfreemap.org/" target="_blank" rel="noopener">OpenFreeMap</a> / OpenMapTiles / OpenStreetMap contributors.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
