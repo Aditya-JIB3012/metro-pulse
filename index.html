@@ -3,15 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Namma Metro Live Map | Bengaluru Metro Tracker</title>
+  <title>Metro Live Map | Bengaluru & Delhi Metro Tracker</title>
   <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <div id="map"></div>
 
-  <!-- Top Left: Search Trigger & Panel -->
+  <!-- Top Left: City Switcher & Search Trigger -->
   <div class="top-left">
+    <div class="city-switcher" id="citySwitcher" role="group" aria-label="Select city metro">
+      <button class="city-btn active" data-city="bengaluru">Bengaluru</button>
+      <button class="city-btn" data-city="delhi">Delhi</button>
+    </div>
     <button id="searchToggleBtn" class="pill-btn icon-text-btn" title="Search stations or lines">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
         <circle cx="11" cy="11" r="8"></circle>
@@ -125,14 +129,15 @@
   <div id="aboutModal" class="modal-backdrop hidden">
     <div class="modal-card">
       <div class="modal-header">
-        <h3>About Namma Metro Live Map</h3>
+        <h3>About Metro Live Map</h3>
         <button id="closeAboutBtn" class="icon-btn">✕</button>
       </div>
       <div class="modal-body">
-        <p><strong>Schedule-Simulated Tracker:</strong> Unlike BMTC buses, BMRCL does not publish a public real-time train GPS or signaling feed. Train positions, speeds, and countdowns here are computed in real time from official BMRCL schedules.</p>
+        <p><strong>Schedule-Simulated Tracker:</strong> Neither BMRCL (Bengaluru) nor DMRC (Delhi) publishes a public real-time train GPS or signaling feed. Train positions, speeds, and countdowns here are computed in real time from official GTFS schedules.</p>
         <h4>Data Sources</h4>
         <ul>
-          <li><strong>Timetables, Routes &amp; Stops:</strong> <a href="https://github.com/Vonter/bmrcl-gtfs" target="_blank" rel="noopener">Vonter/bmrcl-gtfs</a> (unofficial BMRCL GTFS derived from official schedules &amp; OpenStreetMap).</li>
+          <li><strong>Bengaluru (Namma Metro):</strong> <a href="https://github.com/Vonter/bmrcl-gtfs" target="_blank" rel="noopener">Vonter/bmrcl-gtfs</a> (unofficial BMRCL GTFS derived from official schedules &amp; OpenStreetMap).</li>
+          <li><strong>Delhi (DMRC):</strong> Open Transit Data Delhi / DMRC GTFS schedule feed.</li>
           <li><strong>Base Map:</strong> <a href="https://openfreemap.org/" target="_blank" rel="noopener">OpenFreeMap</a> / OpenMapTiles / OpenStreetMap contributors.</li>
         </ul>
       </div>

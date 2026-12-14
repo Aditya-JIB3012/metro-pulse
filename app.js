@@ -20,11 +20,48 @@ const I18N = {
   },
 };
 
+const CITIES = {
+  bengaluru: {
+    id: "bengaluru",
+    name: "Namma Metro",
+    subtitle: "Bengaluru Metro Rail",
+    dataUrl: "data/metro-data.json",
+    center: [77.5946, 12.9716],
+    zoom: 11.4,
+    quickChips: ["Majestic", "Indiranagar", "RV Road", "Silk Board", "Whitefield"],
+    serviceDays: [
+      { value: "auto", label: "Auto (Today)" },
+      { value: "weekday", label: "Weekday (Tue–Sat)" },
+      { value: "monday", label: "Monday" },
+      { value: "sunday", label: "Sunday" },
+    ],
+    getAutoService: (day) => (day === 0 ? "sunday" : day === 1 ? "monday" : "weekday"),
+  },
+  delhi: {
+    id: "delhi",
+    name: "Delhi Metro",
+    subtitle: "DMRC · Delhi NCR",
+    dataUrl: "data/delhi-metro-data.json",
+    center: [77.2167, 28.6448],
+    zoom: 10.8,
+    quickChips: ["Rajiv Chowk", "Kashmere Gate", "Hauz Khas", "New Delhi", "Botanical Garden"],
+    serviceDays: [
+      { value: "auto", label: "Auto (Today)" },
+      { value: "weekday", label: "Weekday (Mon–Fri)" },
+      { value: "saturday", label: "Saturday" },
+      { value: "sunday", label: "Sunday" },
+    ],
+    getAutoService: (day) => (day === 0 ? "sunday" : day === 6 ? "saturday" : "weekday"),
+  },
+};
+
+const cityCache = {};
+let currentCityId = new URLSearchParams(window.location.search).get("city") === "delhi" ? "delhi" : "bengaluru";
 let metroData = null;
 let map = null;
 let lang = "en";
 let isDark = false;
-let activeLines = new Set(["PURPLE", "GREEN", "YELLOW", "PINK"]);
+let activeLines = new Set();
 
 // Simulation clock state (seconds since midnight IST)
 let simMode = "live"; // 'live' | 'scrub'
@@ -49,10 +86,7 @@ function getEffectiveServiceDay() {
   const now = new Date();
   const utcMs = now.getTime() + now.getTimezoneOffset() * 60000;
   const ist = new Date(utcMs + 5.5 * 3600000);
-  const day = ist.getDay(); // 0=Sun, 1=Mon
-  if (day === 0) return "sunday";
-  if (day === 1) return "monday";
-  return "weekday";
+  return CITIES[currentCityId].getAutoService(ist.getDay());
 }
 
 function formatClock(sec) {
@@ -176,20 +210,24 @@ function computeActiveTrains(sec) {
 }
 
 function buildLinesGeoJSON() {
-  // Pick the longest shape per route so short-turn trips don't truncate the line
-  const bestShapeByRoute = {};
+  // Keep one longest shape per (route_id, undirected endpoint pair) so branches
+  // like Blue Line -> Vaishali and Green Line -> Kirti Nagar all render.
+  const bestShapes = {};
   for (const trip of metroData.trips) {
     if (!activeLines.has(trip.r)) continue;
     const pts = metroData.shapes[trip.sh];
-    if (!pts || pts.length < 2) continue;
+    if (!pts || pts.length < 2 || trip.st.length < 2) continue;
+    const firstSt = trip.st[0][0];
+    const lastSt = trip.st[trip.st.length - 1][0];
+    const pairKey = firstSt < lastSt ? `${trip.r}|${firstSt}|${lastSt}` : `${trip.r}|${lastSt}|${firstSt}`;
     const len = pts[pts.length - 1][2] || pts.length;
-    if (!bestShapeByRoute[trip.r] || len > bestShapeByRoute[trip.r].len) {
-      bestShapeByRoute[trip.r] = { len, pts };
+    if (!bestShapes[pairKey] || len > bestShapes[pairKey].len) {
+      bestShapes[pairKey] = { routeId: trip.r, len, pts };
     }
   }
 
   const features = [];
-  for (const [routeId, { pts }] of Object.entries(bestShapeByRoute)) {
+  for (const { routeId, pts } of Object.values(bestShapes)) {
     features.push({
       type: "Feature",
       properties: {
@@ -457,13 +495,14 @@ function renderLineFilterPills(trains) {
 }
 
 function openSearchPanel(initialQuery = "") {
+  const city = CITIES[currentCityId];
   selectedTrainId = null;
   selectedStationId = null;
   followTrainId = null;
   document.getElementById("sidePanel").classList.remove("hidden");
   document.getElementById("searchBoxWrap").classList.remove("hidden");
-  document.getElementById("panelTitle").textContent = "Namma Metro";
-  document.getElementById("panelSubtitle").textContent = `${Object.keys(metroData.stations).length} stations · 4 lines`;
+  document.getElementById("panelTitle").textContent = city.name;
+  document.getElementById("panelSubtitle").textContent = `${Object.keys(metroData.stations).length} stations · ${Object.keys(metroData.routes).length} lines`;
   const input = document.getElementById("searchInput");
   input.value = initialQuery;
   renderSearchResults(initialQuery);
@@ -762,15 +801,89 @@ function updateI18n() {
   document.getElementById("aboutBtn").textContent = dict.sources;
 }
 
+function renderQuickChips() {
+  const wrap = document.getElementById("quickChips");
+  wrap.innerHTML = "";
+  for (const q of CITIES[currentCityId].quickChips) {
+    const btn = document.createElement("button");
+    btn.className = "chip";
+    btn.dataset.query = q;
+    btn.textContent = q;
+    btn.onclick = () => {
+      document.getElementById("searchInput").value = q;
+      renderSearchResults(q);
+    };
+    wrap.appendChild(btn);
+  }
+}
+
+function renderServiceOptions() {
+  const sel = document.getElementById("serviceSelect");
+  sel.innerHTML = "";
+  for (const opt of CITIES[currentCityId].serviceDays) {
+    const o = document.createElement("option");
+    o.value = opt.value;
+    o.textContent = opt.label;
+    sel.appendChild(o);
+  }
+  selectedService = "auto";
+  sel.value = "auto";
+}
+
+async function loadCityData(cityId) {
+  if (!cityCache[cityId]) {
+    const resp = await fetch(CITIES[cityId].dataUrl);
+    cityCache[cityId] = await resp.json();
+  }
+  return cityCache[cityId];
+}
+
+async function switchCity(cityId) {
+  if (!CITIES[cityId]) return;
+  currentCityId = cityId;
+  document.querySelectorAll(".city-btn").forEach((b) => {
+    b.classList.toggle("active", b.dataset.city === cityId);
+  });
+
+  const url = new URL(window.location.href);
+  url.searchParams.set("city", cityId);
+  window.history.replaceState({}, "", url);
+
+  selectedTrainId = null;
+  selectedStationId = null;
+  followTrainId = null;
+  document.getElementById("sidePanel").classList.add("hidden");
+
+  metroData = await loadCityData(cityId);
+  activeLines = new Set(Object.keys(metroData.routes));
+
+  renderQuickChips();
+  renderServiceOptions();
+
+  if (map) {
+    map.getSource("metro-lines")?.setData(buildLinesGeoJSON());
+    map.getSource("metro-stations")?.setData(buildStationsGeoJSON());
+    map.getSource("walk-line")?.setData({ type: "FeatureCollection", features: [] });
+    map.flyTo({ center: CITIES[cityId].center, zoom: CITIES[cityId].zoom, duration: 900 });
+    tickSimulation(true);
+  }
+}
+
 async function init() {
-  const resp = await fetch("data/metro-data.json");
-  metroData = await resp.json();
+  metroData = await loadCityData(currentCityId);
+  activeLines = new Set(Object.keys(metroData.routes));
+  document.querySelectorAll(".city-btn").forEach((b) => {
+    b.classList.toggle("active", b.dataset.city === currentCityId);
+    b.onclick = () => switchCity(b.dataset.city);
+  });
+  renderQuickChips();
+  renderServiceOptions();
 
   map = new maplibregl.Map({
     container: "map",
     style: STYLES.light,
-    center: [77.5946, 12.9716],
-    zoom: 11.4,
+    center: CITIES[currentCityId].center,
+    zoom: CITIES[currentCityId].zoom,
     attributionControl: false,
   });
   map.addControl(new maplibregl.AttributionControl({ compact: true }), "bottom-right");
