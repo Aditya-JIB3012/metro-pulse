@@ -62,7 +62,10 @@
 
   <!-- Time Controls Popover -->
   <div id="timePopover" class="popover hidden">
-    <div class="popover-title">Schedule Simulation</div>
+    <div class="popover-header-row">
+      <span class="popover-title" style="margin-bottom:0">Schedule Simulation</span>
+      <button class="icon-btn popover-close-btn" data-close="timePopover" title="Close">✕</button>
+    </div>
     <p class="popover-note">Positions are simulated from official GTFS timetables (no public live GPS feed exists).</p>
     <div class="control-row">
       <label>Service Day</label>
@@ -89,31 +92,39 @@
     <button id="aboutBtn" class="pill-btn" title="Data sources & how this works">ⓘ Sources</button>
   </div>
 
-  <!-- Bottom Right: Map Controls (Lines, Layers, Locate, Zoom) -->
+  <!-- Bottom Left: Lines Filter Button -->
+  <div class="bottom-left">
+    <button id="linesToggleBtn" class="pill-btn" title="Filter metro lines">Lines</button>
+  </div>
+
+  <!-- Bottom Right: Map Controls (Layers, Locate, Zoom) -->
   <div class="bottom-right">
     <button id="locateBtn" class="circle-btn" title="My location">⌖</button>
-    <div class="menu-btn-row">
-      <button id="linesToggleBtn" class="pill-btn" title="Filter metro lines">Lines</button>
-      <button id="layersToggleBtn" class="pill-btn" title="Map layers">Layers</button>
-    </div>
+    <button id="layersToggleBtn" class="pill-btn" title="Map layers">Layers</button>
     <div class="zoom-group">
       <button id="zoomInBtn" class="circle-btn" title="Zoom in">+</button>
       <button id="zoomOutBtn" class="circle-btn" title="Zoom out">−</button>
     </div>
   </div>
 
-  <!-- Lines Filter Menu Popover -->
+  <!-- Lines Filter Menu Popover (Left) -->
   <div id="linesPopover" class="popover lines-popover hidden">
     <div class="popover-header-row">
       <span class="popover-title" style="margin-bottom:0">Metro Lines</span>
-      <button id="toggleAllLinesBtn" class="link-btn">All / None</button>
+      <div class="popover-header-actions">
+        <button id="toggleAllLinesBtn" class="link-btn">All / None</button>
+        <button class="icon-btn popover-close-btn" data-close="linesPopover" title="Close">✕</button>
+      </div>
     </div>
     <div id="lineFilters" class="lines-menu-list"></div>
   </div>
 
   <!-- Layers Menu Popover -->
   <div id="layersPopover" class="popover layers-popover hidden">
-    <div class="popover-title">Map Layers</div>
+    <div class="popover-header-row">
+      <span class="popover-title" style="margin-bottom:0">Map Layers</span>
+      <button class="icon-btn popover-close-btn" data-close="layersPopover" title="Close">✕</button>
+    </div>
     <label class="toggle-row"><input type="checkbox" id="layerTrains" checked /> <span>Metro trains (simulated)</span></label>
     <label class="toggle-row"><input type="checkbox" id="layerLines" checked /> <span>Metro lines</span></label>
     <label class="toggle-row"><input type="checkbox" id="layerStations" checked /> <span>Stations</span></label>

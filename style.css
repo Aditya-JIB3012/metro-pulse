@@ -477,21 +477,29 @@ html, body {
   z-index: 25;
 }
 
-.menu-btn-row {
-  display: flex;
-  gap: 8px;
+.bottom-left {
+  position: absolute;
+  bottom: 18px;
+  left: 14px;
+  z-index: 10;
 }
 
 .lines-popover {
   top: auto;
-  left: auto;
+  right: auto;
   transform: none;
-  bottom: 108px;
-  right: 76px;
+  bottom: 64px;
+  left: 14px;
   width: 250px;
   max-height: 55vh;
   display: flex;
   flex-direction: column;
+}
+
+.popover-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .popover-header-row {

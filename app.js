@@ -996,17 +996,57 @@ async function init() {
     };
   });
 
+  const popovers = [
+    { id: "timePopover", btnId: "timeControlsToggle" },
+    { id: "linesPopover", btnId: "linesToggleBtn" },
+    { id: "layersPopover", btnId: "layersToggleBtn" },
+  ];
+
+  function closeAllPopovers(exceptId = null) {
+    for (const { id } of popovers) {
+      if (id !== exceptId) document.getElementById(id).classList.add("hidden");
+    }
+  }
+
   document.getElementById("timeControlsToggle").onclick = () => {
+    closeAllPopovers("timePopover");
     document.getElementById("timePopover").classList.toggle("hidden");
   };
   document.getElementById("linesToggleBtn").onclick = () => {
+    closeAllPopovers("linesPopover");
     document.getElementById("linesPopover").classList.toggle("hidden");
-    document.getElementById("layersPopover").classList.add("hidden");
   };
   document.getElementById("layersToggleBtn").onclick = () => {
+    closeAllPopovers("layersPopover");
     document.getElementById("layersPopover").classList.toggle("hidden");
-    document.getElementById("linesPopover").classList.add("hidden");
   };
+
+  document.querySelectorAll(".popover-close-btn").forEach((btn) => {
+    btn.onclick = () => document.getElementById(btn.dataset.close)?.classList.add("hidden");
+  });
+
+  document.addEventListener("pointerdown", (e) => {
+    for (const { id, btnId } of popovers) {
+      const pop = document.getElementById(id);
+      const btn = document.getElementById(btnId);
+      if (!pop.classList.contains("hidden") && !pop.contains(e.target) && !btn.contains(e.target)) {
+        pop.classList.add("hidden");
+      }
+    }
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      closeAllPopovers();
+      document.getElementById("aboutModal").classList.add("hidden");
+    }
+  });
+
+  document.getElementById("aboutModal").addEventListener("click", (e) => {
+    if (e.target.id === "aboutModal") {
+      document.getElementById("aboutModal").classList.add("hidden");
+    }
+  });
   document.getElementById("toggleAllLinesBtn").onclick = () => {
     const allIds = Object.keys(metroData.routes);
     if (activeLines.size === allIds.length) activeLines.clear();
