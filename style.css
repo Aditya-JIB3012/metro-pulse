@@ -724,16 +724,140 @@ body.dark .maplibregl-ctrl-attrib a {
   color: #d4d4d8;
 }
 
-@media (max-width: 640px) {
+@media (max-width: 768px) {
+  /* Row 1: Full-width 4-city switcher */
   .top-left {
-    flex-wrap: wrap;
-    max-width: calc(100vw - 28px);
+    top: calc(10px + env(safe-area-inset-top));
+    left: 10px;
+    right: 10px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    pointer-events: none;
   }
+
+  .top-left > * {
+    pointer-events: auto;
+  }
+
+  .city-switcher {
+    width: 100%;
+    height: 36px;
+    justify-content: space-between;
+  }
+
+  .city-btn {
+    flex: 1;
+    height: 28px;
+    padding: 0 6px;
+    font-size: 12px;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  /* Row 2: Search on left, Theme/Lang/Sources on right */
+  #searchToggleBtn {
+    height: 34px;
+    padding: 0 12px;
+    font-size: 12px;
+  }
+
+  .top-right {
+    top: calc(54px + env(safe-area-inset-top));
+    right: 10px;
+    gap: 6px;
+  }
+
+  .top-right .circle-btn {
+    width: 34px;
+    height: 34px;
+    font-size: 15px;
+  }
+
+  .top-right .pill-btn {
+    height: 34px;
+    padding: 0 10px;
+    font-size: 12px;
+  }
+
+  /* Row 3: Compact status pill */
   .top-center {
-    top: 102px;
+    top: calc(96px + env(safe-area-inset-top));
+    left: 10px;
+    right: 10px;
+    transform: none;
+    justify-content: center;
+    gap: 6px;
   }
+
+  .status-pill {
+    height: 32px;
+    padding: 0 10px;
+    font-size: 12px;
+    gap: 5px;
+  }
+
+  .status-label {
+    display: none;
+  }
+
+  .compact-btn {
+    height: 32px;
+    padding: 0 10px;
+    font-size: 12px;
+  }
+
+  /* Bottom controls: clear of attribution & iOS home bar; hide +/- zoom on touch */
+  .zoom-group {
+    display: none;
+  }
+
+  .bottom-left {
+    bottom: calc(32px + env(safe-area-inset-bottom));
+    left: 10px;
+  }
+
+  .bottom-right {
+    bottom: calc(32px + env(safe-area-inset-bottom));
+    right: 10px;
+    gap: 6px;
+  }
+
+  .bottom-left .pill-btn,
+  .bottom-right .pill-btn {
+    height: 34px;
+    padding: 0 12px;
+    font-size: 12px;
+  }
+
+  .bottom-right .circle-btn {
+    width: 34px;
+    height: 34px;
+  }
+
+  /* Popovers & Side panel fit cleanly on mobile */
+  .popover {
+    top: calc(136px + env(safe-area-inset-top));
+    left: 10px;
+    right: 10px;
+    transform: none;
+    width: auto;
+  }
+
+  .lines-popover,
+  .layers-popover {
+    top: auto;
+    bottom: calc(74px + env(safe-area-inset-bottom));
+    left: 10px;
+    right: 10px;
+    width: auto;
+  }
+
   .side-panel {
-    width: calc(100vw - 28px);
-    bottom: 70px;
+    top: calc(10px + env(safe-area-inset-top));
+    left: 10px;
+    right: 10px;
+    bottom: calc(16px + env(safe-area-inset-bottom));
+    width: auto;
   }
 }
