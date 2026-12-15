@@ -8,6 +8,7 @@ const I18N = {
     search: "Search",
     scheduled: "SCHEDULED",
     trains: "trains",
+    lines: "Lines",
     layers: "Layers",
     sources: "ⓘ Sources",
   },
@@ -15,8 +16,33 @@ const I18N = {
     search: "ಹುಡುಕಿ",
     scheduled: "ನಿಗದಿತ",
     trains: "ರೈಲುಗಳು",
+    lines: "ಮಾರ್ಗಗಳು",
     layers: "ಪದರಗಳು",
     sources: "ⓘ ಮೂಲಗಳು",
+  },
+  hi: {
+    search: "खोजें",
+    scheduled: "निर्धारित",
+    trains: "ट्रेनें",
+    lines: "लाइनें",
+    layers: "लेयर्स",
+    sources: "ⓘ स्रोत",
+  },
+  ml: {
+    search: "തിരയുക",
+    scheduled: "ഷെഡ്യൂൾ",
+    trains: "ട്രെയിനുകൾ",
+    lines: "ലൈനുകൾ",
+    layers: "ലെയറുകൾ",
+    sources: "ⓘ ഉറവിടങ്ങൾ",
+  },
+  mr: {
+    search: "शोधा",
+    scheduled: "नियोजित",
+    trains: "गाड्या",
+    lines: "मार्ग",
+    layers: "थरांचे स्तर",
+    sources: "ⓘ स्रोत",
   },
 };
 
@@ -25,6 +51,8 @@ const CITIES = {
     id: "bengaluru",
     name: "Namma Metro",
     subtitle: "Bengaluru Metro Rail",
+    langCode: "kn",
+    langLabel: "En / ಕ",
     dataUrl: "data/metro-data.json",
     center: [77.5946, 12.9716],
     zoom: 11.4,
@@ -41,6 +69,8 @@ const CITIES = {
     id: "delhi",
     name: "Delhi Metro",
     subtitle: "DMRC · Delhi NCR",
+    langCode: "hi",
+    langLabel: "En / हिं",
     dataUrl: "data/delhi-metro-data.json",
     center: [77.2167, 28.6448],
     zoom: 10.8,
@@ -53,10 +83,47 @@ const CITIES = {
     ],
     getAutoService: (day) => (day === 0 ? "sunday" : day === 6 ? "saturday" : "weekday"),
   },
+  kochi: {
+    id: "kochi",
+    name: "Kochi Metro",
+    subtitle: "KMRL · Kochi",
+    langCode: "ml",
+    langLabel: "En / മ",
+    dataUrl: "data/kochi-metro-data.json",
+    center: [76.3100, 10.0150],
+    zoom: 11.6,
+    quickChips: ["Aluva", "Edapally", "MG Road", "Vyttila", "Tripunithura"],
+    serviceDays: [
+      { value: "auto", label: "Auto (Today)" },
+      { value: "MF", label: "Weekday (Mon–Fri)" },
+      { value: "SA", label: "Saturday" },
+      { value: "SU", label: "Sunday" },
+    ],
+    getAutoService: (day) => (day === 0 ? "SU" : day === 6 ? "SA" : "MF"),
+  },
+  mumbai: {
+    id: "mumbai",
+    name: "Mumbai Metro",
+    subtitle: "MMOPL · MMMOCL · MMRCL",
+    langCode: "mr",
+    langLabel: "En / म",
+    dataUrl: "data/mumbai-metro-data.json",
+    center: [72.8650, 19.1050],
+    zoom: 11.2,
+    quickChips: ["Ghatkopar", "Andheri", "Dadar", "BKC", "Versova"],
+    serviceDays: [
+      { value: "auto", label: "Auto (Today)" },
+      { value: "MF", label: "Weekday (Mon–Fri)" },
+      { value: "SA", label: "Saturday" },
+      { value: "SU", label: "Sunday" },
+    ],
+    getAutoService: (day) => (day === 0 ? "SU" : day === 6 ? "SA" : "MF"),
+  },
 };
 
 const cityCache = {};
-let currentCityId = new URLSearchParams(window.location.search).get("city") === "delhi" ? "delhi" : "bengaluru";
+const urlCity = new URLSearchParams(window.location.search).get("city");
+let currentCityId = CITIES[urlCity] ? urlCity : "bengaluru";
 let metroData = null;
 let map = null;
 let lang = "en";
@@ -475,22 +542,26 @@ function renderLineFilterPills(trains) {
   const container = document.getElementById("lineFilters");
   container.innerHTML = "";
   for (const route of Object.values(metroData.routes)) {
-    const btn = document.createElement("button");
+    const row = document.createElement("label");
+    row.className = "line-check-row";
     const isOn = activeLines.has(route.id);
-    btn.className = `line-pill ${isOn ? "" : "inactive"}`;
-    btn.innerHTML = `
-      <span class="line-dot" style="background:${route.color}"></span>
-      <span>${route.short_name}</span>
+    row.innerHTML = `
+      <span class="line-check-left">
+        <input type="checkbox" ${isOn ? "checked" : ""} />
+        <span class="line-dot" style="background:${route.color}"></span>
+        <span>${route.short_name}</span>
+      </span>
       <span class="line-count">${counts[route.id] || 0}</span>
     `;
-    btn.onclick = () => {
-      if (activeLines.has(route.id)) activeLines.delete(route.id);
-      else activeLines.add(route.id);
+    const cb = row.querySelector("input");
+    cb.onchange = () => {
+      if (cb.checked) activeLines.add(route.id);
+      else activeLines.delete(route.id);
       map.getSource("metro-lines")?.setData(buildLinesGeoJSON());
       map.getSource("metro-stations")?.setData(buildStationsGeoJSON());
       tickSimulation(true);
     };
-    container.appendChild(btn);
+    container.appendChild(row);
   }
 }
 
@@ -792,13 +863,17 @@ function tickSimulation(forceRender = false) {
 }
 
 function updateI18n() {
-  const dict = I18N[lang];
+  const city = CITIES[currentCityId];
+  const activeLang = lang === "en" ? "en" : city.langCode;
+  const dict = I18N[activeLang] || I18N.en;
   document.querySelectorAll("[data-i18n]").forEach((el) => {
     const key = el.dataset.i18n;
     if (dict[key]) el.textContent = dict[key];
   });
+  document.getElementById("linesToggleBtn").textContent = dict.lines;
   document.getElementById("layersToggleBtn").textContent = dict.layers;
   document.getElementById("aboutBtn").textContent = dict.sources;
+  document.getElementById("langToggleBtn").textContent = city.langLabel;
 }
 
 function renderQuickChips() {
@@ -859,6 +934,7 @@ async function switchCity(cityId) {
 
   renderQuickChips();
   renderServiceOptions();
+  updateI18n();
 
   if (map) {
     map.getSource("metro-lines")?.setData(buildLinesGeoJSON());
@@ -878,6 +954,7 @@ async function init() {
   });
   renderQuickChips();
   renderServiceOptions();
+  updateI18n();
 
   map = new maplibregl.Map({
     container: "map",
@@ -922,8 +999,21 @@ async function init() {
   document.getElementById("timeControlsToggle").onclick = () => {
     document.getElementById("timePopover").classList.toggle("hidden");
   };
+  document.getElementById("linesToggleBtn").onclick = () => {
+    document.getElementById("linesPopover").classList.toggle("hidden");
+    document.getElementById("layersPopover").classList.add("hidden");
+  };
   document.getElementById("layersToggleBtn").onclick = () => {
     document.getElementById("layersPopover").classList.toggle("hidden");
+    document.getElementById("linesPopover").classList.add("hidden");
+  };
+  document.getElementById("toggleAllLinesBtn").onclick = () => {
+    const allIds = Object.keys(metroData.routes);
+    if (activeLines.size === allIds.length) activeLines.clear();
+    else activeLines = new Set(allIds);
+    map.getSource("metro-lines")?.setData(buildLinesGeoJSON());
+    map.getSource("metro-stations")?.setData(buildStationsGeoJSON());
+    tickSimulation(true);
   };
 
   document.getElementById("serviceSelect").onchange = (e) => {
@@ -980,7 +1070,7 @@ async function init() {
   };
 
   document.getElementById("langToggleBtn").onclick = () => {
-    lang = lang === "en" ? "kn" : "en";
+    lang = lang === "en" ? "regional" : "en";
     updateI18n();
   };
 

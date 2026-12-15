@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Metro Live Map | Bengaluru & Delhi Metro Tracker</title>
+  <title>Metro Live Map | Bengaluru, Delhi, Kochi & Mumbai</title>
   <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
   <link rel="stylesheet" href="style.css" />
 </head>
@@ -15,6 +15,8 @@
     <div class="city-switcher" id="citySwitcher" role="group" aria-label="Select city metro">
       <button class="city-btn active" data-city="bengaluru">Bengaluru</button>
       <button class="city-btn" data-city="delhi">Delhi</button>
+      <button class="city-btn" data-city="kochi">Kochi</button>
+      <button class="city-btn" data-city="mumbai">Mumbai</button>
     </div>
     <button id="searchToggleBtn" class="pill-btn icon-text-btn" title="Search stations or lines">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -37,13 +39,7 @@
 
     <div id="searchBoxWrap" class="search-box-wrap">
       <input id="searchInput" type="text" placeholder="Search station, line, or destination…" autocomplete="off" />
-      <div class="quick-chips" id="quickChips">
-        <button class="chip" data-query="Majestic">Majestic</button>
-        <button class="chip" data-query="Indiranagar">Indiranagar</button>
-        <button class="chip" data-query="RV Road">RV Road</button>
-        <button class="chip" data-query="Silk Board">Silk Board</button>
-        <button class="chip" data-query="Whitefield">Whitefield</button>
-      </div>
+      <div class="quick-chips" id="quickChips"></div>
     </div>
 
     <div id="panelBody" class="panel-body"></div>
@@ -67,15 +63,10 @@
   <!-- Time Controls Popover -->
   <div id="timePopover" class="popover hidden">
     <div class="popover-title">Schedule Simulation</div>
-    <p class="popover-note">Positions are simulated from official BMRCL GTFS timetables (no public live GPS feed exists).</p>
+    <p class="popover-note">Positions are simulated from official GTFS timetables (no public live GPS feed exists).</p>
     <div class="control-row">
       <label>Service Day</label>
-      <select id="serviceSelect">
-        <option value="auto">Auto (Today)</option>
-        <option value="weekday">Weekday (Tue–Sat)</option>
-        <option value="monday">Monday</option>
-        <option value="sunday">Sunday</option>
-      </select>
+      <select id="serviceSelect"></select>
     </div>
     <div class="control-row">
       <label>Speed</label>
@@ -92,27 +83,32 @@
     <button id="resetLiveBtn" class="secondary-btn full-width">Reset to Current IST Time</button>
   </div>
 
-  <!-- Top Right: Language & Info -->
+  <!-- Top Right: Regional Language & Info -->
   <div class="top-right">
-    <button id="langToggleBtn" class="pill-btn" title="Toggle English / Kannada">En / ಕ</button>
+    <button id="langToggleBtn" class="pill-btn" title="Toggle English / Regional Language">En / ಕ</button>
     <button id="aboutBtn" class="pill-btn" title="Data sources & how this works">ⓘ Sources</button>
   </div>
 
-  <!-- Bottom Left/Center: Line Filters -->
-  <div class="bottom-bar">
-    <div class="filter-pills" id="lineFilters">
-      <!-- Populated dynamically -->
-    </div>
-  </div>
-
-  <!-- Bottom Right: Map Controls -->
+  <!-- Bottom Right: Map Controls (Lines, Layers, Locate, Zoom) -->
   <div class="bottom-right">
     <button id="locateBtn" class="circle-btn" title="My location">⌖</button>
-    <button id="layersToggleBtn" class="pill-btn" title="Map layers">Layers</button>
+    <div class="menu-btn-row">
+      <button id="linesToggleBtn" class="pill-btn" title="Filter metro lines">Lines</button>
+      <button id="layersToggleBtn" class="pill-btn" title="Map layers">Layers</button>
+    </div>
     <div class="zoom-group">
       <button id="zoomInBtn" class="circle-btn" title="Zoom in">+</button>
       <button id="zoomOutBtn" class="circle-btn" title="Zoom out">−</button>
     </div>
+  </div>
+
+  <!-- Lines Filter Menu Popover -->
+  <div id="linesPopover" class="popover lines-popover hidden">
+    <div class="popover-header-row">
+      <span class="popover-title" style="margin-bottom:0">Metro Lines</span>
+      <button id="toggleAllLinesBtn" class="link-btn">All / None</button>
+    </div>
+    <div id="lineFilters" class="lines-menu-list"></div>
   </div>
 
   <!-- Layers Menu Popover -->
@@ -133,11 +129,12 @@
         <button id="closeAboutBtn" class="icon-btn">✕</button>
       </div>
       <div class="modal-body">
-        <p><strong>Schedule-Simulated Tracker:</strong> Neither BMRCL (Bengaluru) nor DMRC (Delhi) publishes a public real-time train GPS or signaling feed. Train positions, speeds, and countdowns here are computed in real time from official GTFS schedules.</p>
+        <p><strong>Schedule-Simulated Tracker:</strong> Indian metro networks do not publish public real-time train GPS or signaling feeds. Train positions, speeds, and countdowns here are computed in real time from official GTFS schedules.</p>
         <h4>Data Sources</h4>
         <ul>
-          <li><strong>Bengaluru (Namma Metro):</strong> <a href="https://github.com/Vonter/bmrcl-gtfs" target="_blank" rel="noopener">Vonter/bmrcl-gtfs</a> (unofficial BMRCL GTFS derived from official schedules &amp; OpenStreetMap).</li>
-          <li><strong>Delhi (DMRC):</strong> Open Transit Data Delhi / DMRC GTFS schedule feed.</li>
+          <li><strong>Bengaluru (Namma Metro):</strong> <a href="https://github.com/Vonter/bmrcl-gtfs" target="_blank" rel="noopener">Vonter/bmrcl-gtfs</a></li>
+          <li><strong>Delhi (DMRC):</strong> Open Transit Data Delhi / DMRC GTFS</li>
+          <li><strong>Kochi (KMRL) &amp; Mumbai (MMOPL/MMMOCL/MMRCL):</strong> <a href="https://github.com/reclaimchennai/India_GTFS" target="_blank" rel="noopener">reclaimchennai/India_GTFS</a></li>
           <li><strong>Base Map:</strong> <a href="https://openfreemap.org/" target="_blank" rel="noopener">OpenFreeMap</a> / OpenMapTiles / OpenStreetMap contributors.</li>
         </ul>
       </div>

@@ -109,7 +109,7 @@ html, body {
 
 .city-btn {
   height: 30px;
-  padding: 0 12px;
+  padding: 0 11px;
   border-radius: 999px;
   border: none;
   background: transparent;
@@ -120,8 +120,23 @@ html, body {
   transition: background 0.15s ease, color 0.15s ease;
 }
 
-.city-btn.active {
-  background: var(--accent);
+.city-btn.active[data-city="bengaluru"] {
+  background: #009933;
+  color: #ffffff;
+}
+
+.city-btn.active[data-city="delhi"] {
+  background: #EE1C25;
+  color: #ffffff;
+}
+
+.city-btn.active[data-city="kochi"] {
+  background: #FFDF00;
+  color: #111827;
+}
+
+.city-btn.active[data-city="mumbai"] {
+  background: #0072BC;
   color: #ffffff;
 }
 
@@ -462,6 +477,67 @@ html, body {
   z-index: 25;
 }
 
+.menu-btn-row {
+  display: flex;
+  gap: 8px;
+}
+
+.lines-popover {
+  top: auto;
+  left: auto;
+  transform: none;
+  bottom: 108px;
+  right: 76px;
+  width: 250px;
+  max-height: 55vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.popover-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.link-btn {
+  background: transparent;
+  border: none;
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.lines-menu-list {
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.line-check-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 4px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.line-check-row:hover {
+  background: var(--bg-subtle);
+}
+
+.line-check-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 500;
+}
 .layers-popover {
   top: auto;
   left: auto;
@@ -641,8 +717,12 @@ body.dark .maplibregl-ctrl-attrib a {
 }
 
 @media (max-width: 640px) {
+  .top-left {
+    flex-wrap: wrap;
+    max-width: calc(100vw - 28px);
+  }
   .top-center {
-    top: 60px;
+    top: 102px;
   }
   .side-panel {
     width: calc(100vw - 28px);
