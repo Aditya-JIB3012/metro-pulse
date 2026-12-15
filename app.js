@@ -1094,9 +1094,12 @@ async function init() {
     document.getElementById(id).onchange = applyLayerVisibility;
   });
 
-  document.getElementById("layerDark").onchange = (e) => {
-    isDark = e.target.checked;
+  document.getElementById("themeToggleBtn").onclick = () => {
+    isDark = !isDark;
     document.body.classList.toggle("dark", isDark);
+    const btn = document.getElementById("themeToggleBtn");
+    btn.textContent = isDark ? "☀️" : "🌙";
+    btn.title = isDark ? "Switch to light mode" : "Switch to dark mode";
     map.setStyle(isDark ? STYLES.dark : STYLES.light, { diff: false });
   };
 
