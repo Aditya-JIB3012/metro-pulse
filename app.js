@@ -6,43 +6,178 @@ const STYLES = {
 const I18N = {
   en: {
     search: "Search",
+    searchPlaceholder: "Search station, line, or destination…",
     scheduled: "SCHEDULED",
     trains: "trains",
     lines: "Lines",
     layers: "Layers",
     sources: "ⓘ Sources",
+    cityBengaluru: "Bengaluru",
+    cityDelhi: "Delhi",
+    cityKochi: "Kochi",
+    cityMumbai: "Mumbai",
+    simTitle: "Schedule Simulation",
+    simNote: "Positions are simulated from official GTFS timetables (no public live GPS feed exists).",
+    serviceDay: "Service Day",
+    speed: "Speed",
+    timeOfDay: "Time of Day",
+    resetLive: "Reset to Current IST Time",
+    metroLines: "Metro Lines",
+    allNone: "All / None",
+    mapLayers: "Map Layers",
+    layerTrains: "Metro trains (simulated)",
+    layerLines: "Metro lines",
+    layerStations: "Stations",
+    layerLabels: "Station names",
+    layerDepots: "Depots",
+    aboutTitle: "About Metro Live Map",
+    aboutIntro: "<strong>Schedule-Simulated Tracker:</strong> Indian metro networks do not publish public real-time train GPS or signaling feeds. Train positions, speeds, and countdowns here are computed in real time from official GTFS schedules.",
+    dataSourcesHeading: "Data Sources",
+    srcBengaluru: "Bengaluru (Namma Metro):",
+    srcDelhi: "Delhi (DMRC):",
+    srcDelhiDesc: "Open Transit Data Delhi / DMRC GTFS",
+    srcKochiMumbai: "Kochi (KMRL) & Mumbai (MMOPL/MMMOCL/MMRCL):",
+    srcBasemap: "Base Map:",
   },
   kn: {
     search: "ಹುಡುಕಿ",
+    searchPlaceholder: "ನಿಲ್ದಾಣ, ಮಾರ್ಗ ಅಥವಾ ಗಮ್ಯಸ್ಥಾನ ಹುಡುಕಿ…",
     scheduled: "ನಿಗದಿತ",
     trains: "ರೈಲುಗಳು",
     lines: "ಮಾರ್ಗಗಳು",
     layers: "ಪದರಗಳು",
     sources: "ⓘ ಮೂಲಗಳು",
+    cityBengaluru: "ಬೆಂಗಳೂರು",
+    cityDelhi: "ದೆಹಲಿ",
+    cityKochi: "ಕೊಚ್ಚಿ",
+    cityMumbai: "ಮುಂಬೈ",
+    simTitle: "ವೇಳಾಪಟ್ಟಿ ಸಿಮ್ಯುಲೇಶನ್",
+    simNote: "ರೈಲುಗಳ ಸ್ಥಾನಗಳನ್ನು ಅಧಿಕೃತ GTFS ವೇಳಾಪಟ್ಟಿಯಿಂದ ಲೆಕ್ಕಹಾಕಲಾಗಿದೆ (ಲೈವ್ GPS ಫೀಡ್ ಲಭ್ಯವಿಲ್ಲ).",
+    serviceDay: "ಸೇವಾ ದಿನ",
+    speed: "ವೇಗ",
+    timeOfDay: "ದಿನದ ಸಮಯ",
+    resetLive: "ಪ್ರಸ್ತುತ IST ಸಮಯಕ್ಕೆ ಮರುಹೊಂದಿಸಿ",
+    metroLines: "ಮೆಟ್ರೋ ಮಾರ್ಗಗಳು",
+    allNone: "ಎಲ್ಲಾ / ಯಾವುದೂ ಇಲ್ಲ",
+    mapLayers: "ನಕ್ಷೆ ಪದರಗಳು",
+    layerTrains: "ಮೆಟ್ರೋ ರೈಲುಗಳು (ನಿಗದಿತ)",
+    layerLines: "ಮೆಟ್ರೋ ಮಾರ್ಗಗಳು",
+    layerStations: "ನಿಲ್ದಾಣಗಳು",
+    layerLabels: "ನಿಲ್ದಾಣಗಳ ಹೆಸರು",
+    layerDepots: "ಡಿಪೋಗಳು",
+    aboutTitle: "ಮೆಟ್ರೋ ಲೈವ್ ನಕ್ಷೆ ಬಗ್ಗೆ",
+    aboutIntro: "<strong>ವೇಳಾಪಟ್ಟಿ-ಆಧಾರಿತ ಟ್ರ್ಯಾಕರ್:</strong> ಭಾರತೀಯ ಮೆಟ್ರೋ ಜಾಲಗಳು ಸಾರ್ವಜನಿಕ ಲೈವ್ ರೈಲು GPS ಫೀಡ್ ಅನ್ನು ಪ್ರಕಟಿಸುವುದಿಲ್ಲ. ಇಲ್ಲಿ ತೋರಿಸುವ ರೈಲುಗಳ ಸ್ಥಾನ, ವೇಗ ಮತ್ತು ಸಮಯವನ್ನು ಅಧಿಕೃತ GTFS ವೇಳಾಪಟ್ಟಿಯಿಂದ ಲೆಕ್ಕಹಾಕಲಾಗುತ್ತದೆ.",
+    dataSourcesHeading: "ದತ್ತಾಂಶ ಮೂಲಗಳು",
+    srcBengaluru: "ಬೆಂಗಳೂರು (ನಮ್ಮ ಮೆಟ್ರೋ):",
+    srcDelhi: "ದೆಹಲಿ (DMRC):",
+    srcDelhiDesc: "ಓಪನ್ ಟ್ರಾನ್ಸಿಟ್ ಡೇಟಾ ದೆಹಲಿ / DMRC GTFS",
+    srcKochiMumbai: "ಕೊಚ್ಚಿ (KMRL) & ಮುಂಬೈ (MMOPL/MMMOCL/MMRCL):",
+    srcBasemap: "ಮೂಲ ನಕ್ಷೆ:",
   },
   hi: {
     search: "खोजें",
+    searchPlaceholder: "स्टेशन, लाइन या गंतव्य खोजें…",
     scheduled: "निर्धारित",
     trains: "ट्रेनें",
     lines: "लाइनें",
     layers: "लेयर्स",
     sources: "ⓘ स्रोत",
+    cityBengaluru: "बेंगलुरु",
+    cityDelhi: "दिल्ली",
+    cityKochi: "कोच्चि",
+    cityMumbai: "मुंबई",
+    simTitle: "समय-सारिणी सिमुलेशन",
+    simNote: "ट्रेनों की स्थिति आधिकारिक GTFS समय-सारिणी से अनुमानित है (सार्वजनिक लाइव GPS उपलब्ध नहीं है)।",
+    serviceDay: "सेवा दिवस",
+    speed: "गति",
+    timeOfDay: "दिन का समय",
+    resetLive: "वर्तमान IST समय पर रीसेट करें",
+    metroLines: "मेट्रो लाइनें",
+    allNone: "सभी / कोई नहीं",
+    mapLayers: "मैप लेयर्स",
+    layerTrains: "मेट्रो ट्रेनें (निर्धारित)",
+    layerLines: "मेट्रो लाइनें",
+    layerStations: "स्टेशन",
+    layerLabels: "स्टेशन के नाम",
+    layerDepots: "डिपो",
+    aboutTitle: "मेट्रो लाइव मैप के बारे में",
+    aboutIntro: "<strong>समय-सारिणी आधारित ट्रैकर:</strong> भारतीय मेट्रो नेटवर्क सार्वजनिक लाइव ट्रेन GPS डेटा जारी नहीं करते। यहाँ दिखने वाली ट्रेन स्थिति, गति और समय आधिकारिक GTFS समय-सारिणी से गणना किए जाते हैं।",
+    dataSourcesHeading: "डेटा स्रोत",
+    srcBengaluru: "बेंगलुरु (नम्मा मेट्रो):",
+    srcDelhi: "दिल्ली (DMRC):",
+    srcDelhiDesc: "ओपन ट्रांज़िट डेटा दिल्ली / DMRC GTFS",
+    srcKochiMumbai: "कोच्चि (KMRL) और मुंबई (MMOPL/MMMOCL/MMRCL):",
+    srcBasemap: "बेस मैप:",
   },
   ml: {
     search: "തിരയുക",
+    searchPlaceholder: "സ്റ്റേഷൻ, ലൈൻ അല്ലെങ്കിൽ ലക്ഷ്യസ്ഥാനം തിരയുക…",
     scheduled: "ഷെഡ്യൂൾ",
     trains: "ട്രെയിനുകൾ",
     lines: "ലൈനുകൾ",
     layers: "ലെയറുകൾ",
     sources: "ⓘ ഉറവിടങ്ങൾ",
+    cityBengaluru: "ബെംഗളൂരു",
+    cityDelhi: "ഡൽഹി",
+    cityKochi: "കൊച്ചി",
+    cityMumbai: "മുംബൈ",
+    simTitle: "ടൈംടേബിൾ സിമുലേഷൻ",
+    simNote: "ഔദ്യോഗിക GTFS സമയക്രമത്തിൽ നിന്നാണ് ട്രെയിനുകളുടെ സ്ഥാനം കണക്കാക്കുന്നത് (തത്സമയ GPS ഫീഡ് ലഭ്യമല്ല).",
+    serviceDay: "സർവീസ് ദിവസം",
+    speed: "വേഗത",
+    timeOfDay: "സമയം",
+    resetLive: "നിലവിലെ IST സമയത്തേക്ക് മാറ്റുക",
+    metroLines: "മെട്രോ ലൈനുകൾ",
+    allNone: "എല്ലാം / ഒന്നുമില്ല",
+    mapLayers: "മാപ്പ് ലെയറുകൾ",
+    layerTrains: "മെട്രോ ട്രെയിനുകൾ (ഷെഡ്യൂൾ)",
+    layerLines: "മെട്രോ ലൈനുകൾ",
+    layerStations: "സ്റ്റേഷനുകൾ",
+    layerLabels: "സ്റ്റേഷനുകളുടെ പേര്",
+    layerDepots: "ഡിപ്പോകൾ",
+    aboutTitle: "മെട്രോ ലൈവ് മാപ്പിനെക്കുറിച്ച്",
+    aboutIntro: "<strong>ടൈംടേബിൾ അധിഷ്ഠിത ട്രാക്കർ:</strong> ഇന്ത്യൻ മെട്രോ ശൃംഖലകൾ പൊതുവായ ലൈവ് ട്രെയിൻ GPS വിവരങ്ങൾ നൽകുന്നില്ല. ഇവിടെ കാണുന്ന ട്രെയിൻ സ്ഥാനങ്ങളും സമയവും ഔദ്യോഗിക GTFS ഷെഡ്യൂളിൽ നിന്നാണ് കണക്കാക്കുന്നത്.",
+    dataSourcesHeading: "ഡാറ്റാ ഉറവിടങ്ങൾ",
+    srcBengaluru: "ബെംഗളൂരു (നമ്മ മെട്രോ):",
+    srcDelhi: "ഡൽഹി (DMRC):",
+    srcDelhiDesc: "ഓപ്പൺ ട്രാൻസിറ്റ് ഡാറ്റ ഡൽഹി / DMRC GTFS",
+    srcKochiMumbai: "കൊച്ചി (KMRL) & മുംബൈ (MMOPL/MMMOCL/MMRCL):",
+    srcBasemap: "അടിസ്ഥാന മാപ്പ്:",
   },
   mr: {
     search: "शोधा",
+    searchPlaceholder: "स्थानक, मार्ग किंवा गंतव्य शोधा…",
     scheduled: "नियोजित",
     trains: "गाड्या",
     lines: "मार्ग",
     layers: "थरांचे स्तर",
     sources: "ⓘ स्रोत",
+    cityBengaluru: "बेंगळुरू",
+    cityDelhi: "दिल्ली",
+    cityKochi: "कोची",
+    cityMumbai: "मुंबई",
+    simTitle: "वेळापत्रक सिम्युलेशन",
+    simNote: "गाड्यांची स्थिती अधिकृत GTFS वेळापत्रकावरून मोजली जाते (थेट GPS फीड उपलब्ध नाही).",
+    serviceDay: "सेवा दिवस",
+    speed: "वेग",
+    timeOfDay: "दिवसाची वेळ",
+    resetLive: "सध्याच्या IST वेळेवर रीसेट करा",
+    metroLines: "मेट्रो मार्ग",
+    allNone: "सर्व / काहीही नाही",
+    mapLayers: "नकाशा स्तर",
+    layerTrains: "मेट्रो गाड्या (नियोजित)",
+    layerLines: "मेट्रो मार्ग",
+    layerStations: "स्थानके",
+    layerLabels: "स्थानकांची नावे",
+    layerDepots: "डेपो",
+    aboutTitle: "मेट्रो लाइव्ह मॅप बद्दल",
+    aboutIntro: "<strong>वेळापत्रकावर आधारित ट्रॅकर:</strong> भारतीय मेट्रो नेटवर्क सार्वजनिक थेट ट्रेन GPS डेटा देत नाहीत. येथे दिसणारी ट्रेनची स्थिती, वेग आणि वेळा अधिकृत GTFS वेळापत्रकावरून मोजल्या जातात.",
+    dataSourcesHeading: "डेटा स्रोत",
+    srcBengaluru: "बेंगळुरू (नम्मा मेट्रो):",
+    srcDelhi: "दिल्ली (DMRC):",
+    srcDelhiDesc: "ओपन ट्रान्झिट डेटा दिल्ली / DMRC GTFS",
+    srcKochiMumbai: "कोची (KMRL) आणि मुंबई (MMOPL/MMMOCL/MMRCL):",
+    srcBasemap: "बेस मॅप:",
   },
 };
 
@@ -311,7 +446,63 @@ function buildLinesGeoJSON() {
   return { type: "FeatureCollection", features };
 }
 
+function getStationName(st, forMapCanvas = false) {
+  if (!st) return "";
+  // OpenFreeMap's Noto Sans Regular glyph PBFs do not render Malayalam on the WebGL canvas
+  if (forMapCanvas && currentCityId === "kochi") return st.name;
+  return lang !== "en" && st.name_local ? st.name_local : st.name;
+}
+
+function getDepotName(d, forMapCanvas = false) {
+  if (!d) return "";
+  if (forMapCanvas && currentCityId === "kochi") return d.name;
+  return lang !== "en" && d.name_local ? d.name_local : d.name;
+}
+
+function createTextLabelImage(text, dark) {
+  const scale = 2;
+  const font = "600 11px -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Nirmala UI', 'Noto Sans Malayalam', sans-serif";
+  const c = document.createElement("canvas");
+  const ctx = c.getContext("2d");
+  ctx.font = font;
+  const w = Math.ceil(ctx.measureText(text).width) + 10;
+  const h = 20;
+  c.width = w * scale;
+  c.height = h * scale;
+  ctx.scale(scale, scale);
+  ctx.font = font;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.lineJoin = "round";
+  ctx.lineWidth = 3.5;
+  ctx.strokeStyle = dark ? "#18181b" : "#ffffff";
+  ctx.strokeText(text, w / 2, h / 2);
+  ctx.fillStyle = dark ? "#f4f4f5" : "#1f2937";
+  ctx.fillText(text, w / 2, h / 2);
+  return { width: c.width, height: c.height, data: ctx.getImageData(0, 0, c.width, c.height).data };
+}
+
+function syncKochiMalayalamLabels() {
+  if (!map || currentCityId !== "kochi" || lang === "en" || !metroData) return;
+  for (const st of Object.values(metroData.stations)) {
+    if (!st.name_local) continue;
+    const imgId = `ml_st_${st.id}_${isDark ? "d" : "l"}`;
+    if (!map.hasImage(imgId)) {
+      map.addImage(imgId, createTextLabelImage(st.name_local, isDark), { pixelRatio: 2 });
+    }
+  }
+  for (const d of metroData.depots || []) {
+    if (!d.name_local) continue;
+    const imgId = `ml_dp_${d.id}_${isDark ? "d" : "l"}`;
+    if (!map.hasImage(imgId)) {
+      map.addImage(imgId, createTextLabelImage(d.name_local, isDark), { pixelRatio: 2 });
+    }
+  }
+}
+
 function buildStationsGeoJSON() {
+  syncKochiMalayalamLabels();
+  const useMlSprites = currentCityId === "kochi" && lang !== "en";
   const features = [];
   for (const st of Object.values(metroData.stations)) {
     const visibleLines = st.lines.filter((l) => activeLines.has(l));
@@ -321,7 +512,8 @@ function buildStationsGeoJSON() {
       type: "Feature",
       properties: {
         id: st.id,
-        name: st.name,
+        name: useMlSprites ? "" : getStationName(st, true),
+        ml_icon: useMlSprites && st.name_local ? `ml_st_${st.id}_${isDark ? "d" : "l"}` : "",
         color: primaryColor,
         interchange: st.lines.length > 1 ? 1 : 0,
         selected: st.id === selectedStationId ? 1 : 0,
@@ -336,6 +528,8 @@ function buildStationsGeoJSON() {
 }
 
 function buildDepotsGeoJSON() {
+  syncKochiMalayalamLabels();
+  const useMlSprites = currentCityId === "kochi" && lang !== "en";
   const features = [];
   for (const d of metroData.depots || []) {
     if (!activeLines.has(d.line)) continue;
@@ -344,7 +538,8 @@ function buildDepotsGeoJSON() {
       type: "Feature",
       properties: {
         id: d.id,
-        name: d.name,
+        name: useMlSprites ? "" : getDepotName(d, true),
+        ml_icon: useMlSprites && d.name_local ? `ml_dp_${d.id}_${isDark ? "d" : "l"}` : "",
         line: d.line,
         color: route?.color || "#334155",
       },
@@ -467,6 +662,10 @@ function setupMetroLayers() {
         "text-offset": [0, 1.15],
         "text-anchor": "top",
         "text-optional": true,
+        "icon-image": ["get", "ml_icon"],
+        "icon-offset": [0, 16],
+        "icon-anchor": "top",
+        "icon-optional": true,
       },
       paint: {
         "text-color": isDark ? "#f4f4f5" : "#1f2937",
@@ -514,6 +713,10 @@ function setupMetroLayers() {
         "text-offset": [0, 1.3],
         "text-anchor": "top",
         "text-optional": true,
+        "icon-image": ["get", "ml_icon"],
+        "icon-offset": [0, 18],
+        "icon-anchor": "top",
+        "icon-optional": true,
       },
       paint: {
         "text-color": isDark ? "#e4e4e7" : "#374151",
@@ -703,7 +906,7 @@ function renderSearchResults(query) {
 
   // Stations matching
   const matchedStations = Object.values(metroData.stations)
-    .filter((s) => !q || s.name.toLowerCase().includes(q))
+    .filter((s) => !q || s.name.toLowerCase().includes(q) || (s.name_local && s.name_local.toLowerCase().includes(q)))
     .sort((a, b) => b.lines.length - a.lines.length || a.name.localeCompare(b.name))
     .slice(0, 25);
 
@@ -719,7 +922,7 @@ function renderSearchResults(query) {
       html += `
         <div class="list-item" data-station-id="${st.id}">
           <div class="list-item-top">
-            <span>${st.name}</span>
+            <span>${getStationName(st)}</span>
             ${st.wheelchair ? `<span title="Wheelchair accessible">♿</span>` : ""}
           </div>
           <div class="badge-row">${badges}</div>
@@ -729,7 +932,7 @@ function renderSearchResults(query) {
   }
 
   const matchedDepots = (metroData.depots || []).filter(
-    (d) => !q || d.name.toLowerCase().includes(q) || "depot".includes(q)
+    (d) => !q || d.name.toLowerCase().includes(q) || (d.name_local && d.name_local.toLowerCase().includes(q)) || "depot".includes(q)
   );
   if (matchedDepots.length) {
     html += `<div class="section-label">Depots (${matchedDepots.length})</div>`;
@@ -738,7 +941,7 @@ function renderSearchResults(query) {
       html += `
         <div class="list-item" data-depot-id="${d.id}">
           <div class="list-item-top">
-            <span>${d.name}</span>
+            <span>${getDepotName(d)}</span>
             <span class="line-badge" style="background:${r.color};color:${r.text_color}">${r.short_name}</span>
           </div>
           <div class="list-item-sub">${d.desc}</div>
@@ -774,7 +977,7 @@ function openStationPanel(stationId) {
 
   document.getElementById("sidePanel").classList.remove("hidden");
   document.getElementById("searchBoxWrap").classList.add("hidden");
-  document.getElementById("panelTitle").textContent = st.name;
+  document.getElementById("panelTitle").textContent = getStationName(st);
   document.getElementById("panelSubtitle").textContent = st.lines.length > 1 ? "Interchange Station" : "Metro Station";
 
   const svc = getEffectiveServiceDay();
@@ -904,7 +1107,7 @@ function openDepotPanel(depotId) {
   const r = metroData.routes[depot.line];
   document.getElementById("sidePanel").classList.remove("hidden");
   document.getElementById("searchBoxWrap").classList.add("hidden");
-  document.getElementById("panelTitle").textContent = depot.name;
+  document.getElementById("panelTitle").textContent = getDepotName(depot);
   document.getElementById("panelSubtitle").textContent = "Metro Maintenance & Stabling Depot";
 
   let nearest = null;
@@ -1023,18 +1226,71 @@ function tickSimulation(forceRender = false) {
   }
 }
 
+function applyBasemapLanguage() {
+  if (!map) return;
+  const style = map.getStyle();
+  if (!style || !style.layers) return;
+
+  const city = CITIES[currentCityId];
+  const targetCode = lang === "en" ? "en" : city.langCode;
+
+  let expr;
+  if (targetCode === "en" || targetCode === "ml") {
+    // OpenFreeMap's Noto Sans Regular does not render Malayalam glyphs on WebGL canvas
+    expr = ["coalesce", ["get", "name:en"], ["get", "name_en"], ["get", "name"]];
+  } else if (targetCode === "mr") {
+    // OpenFreeMap planet schema includes name:hi (Devanagari) but not name:mr
+    expr = ["coalesce", ["get", "name:mr"], ["get", "name:hi"], ["get", "name:en"], ["get", "name_en"], ["get", "name"]];
+  } else {
+    expr = ["coalesce", ["get", `name:${targetCode}`], ["get", "name:en"], ["get", "name_en"], ["get", "name"]];
+  }
+
+  for (const layer of style.layers) {
+    if (
+      layer.type === "symbol" &&
+      !layer.id.startsWith("metro-") &&
+      !layer.id.includes("shield") &&
+      layer.layout &&
+      layer.layout["text-field"] !== undefined
+    ) {
+      try {
+        map.setLayoutProperty(layer.id, "text-field", expr);
+        if (targetCode !== "en") {
+          map.setLayoutProperty(layer.id, "text-font", ["Noto Sans Regular"]);
+        }
+      } catch (_) {}
+    }
+  }
+}
+
 function updateI18n() {
   const city = CITIES[currentCityId];
   const activeLang = lang === "en" ? "en" : city.langCode;
   const dict = I18N[activeLang] || I18N.en;
   document.querySelectorAll("[data-i18n]").forEach((el) => {
     const key = el.dataset.i18n;
-    if (dict[key]) el.textContent = dict[key];
+    if (!dict[key]) return;
+    if (key === "aboutIntro") el.innerHTML = dict[key];
+    else el.textContent = dict[key];
   });
+  const searchInput = document.getElementById("searchInput");
+  if (searchInput && dict.searchPlaceholder) {
+    searchInput.placeholder = dict.searchPlaceholder;
+  }
   document.getElementById("linesToggleBtn").textContent = dict.lines;
   document.getElementById("layersToggleBtn").textContent = dict.layers;
   document.getElementById("aboutBtn").textContent = dict.sources;
   document.getElementById("langToggleBtn").textContent = city.langLabel;
+
+  if (map && metroData) {
+    map.getSource("metro-stations")?.setData(buildStationsGeoJSON());
+    map.getSource("metro-depots")?.setData(buildDepotsGeoJSON());
+    applyBasemapLanguage();
+  }
+  if (selectedStationId) openStationPanel(selectedStationId);
+  else if (!document.getElementById("sidePanel").classList.contains("hidden") && !document.getElementById("searchBoxWrap").classList.contains("hidden")) {
+    renderSearchResults(document.getElementById("searchInput").value);
+  }
 }
 
 function renderQuickChips() {
@@ -1129,6 +1385,7 @@ async function init() {
 
   map.on("load", () => {
     setupMetroLayers();
+    applyBasemapLanguage();
     tickSimulation(true);
     setInterval(() => tickSimulation(false), 1000);
   });
@@ -1138,6 +1395,7 @@ async function init() {
       setupMetroLayers();
       tickSimulation(true);
     }
+    applyBasemapLanguage();
   });
 
   // UI Event Bindings

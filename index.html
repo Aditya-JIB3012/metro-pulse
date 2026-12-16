@@ -13,10 +13,10 @@
   <!-- Top Left: City Switcher & Search Trigger -->
   <div class="top-left">
     <div class="city-switcher" id="citySwitcher" role="group" aria-label="Select city metro">
-      <button class="city-btn active" data-city="bengaluru">Bengaluru</button>
-      <button class="city-btn" data-city="delhi">Delhi</button>
-      <button class="city-btn" data-city="kochi">Kochi</button>
-      <button class="city-btn" data-city="mumbai">Mumbai</button>
+      <button class="city-btn active" data-city="bengaluru" data-i18n="cityBengaluru">Bengaluru</button>
+      <button class="city-btn" data-city="delhi" data-i18n="cityDelhi">Delhi</button>
+      <button class="city-btn" data-city="kochi" data-i18n="cityKochi">Kochi</button>
+      <button class="city-btn" data-city="mumbai" data-i18n="cityMumbai">Mumbai</button>
     </div>
     <button id="searchToggleBtn" class="pill-btn icon-text-btn" title="Search stations or lines">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -63,16 +63,16 @@
   <!-- Time Controls Popover -->
   <div id="timePopover" class="popover hidden">
     <div class="popover-header-row">
-      <span class="popover-title" style="margin-bottom:0">Schedule Simulation</span>
+      <span class="popover-title" style="margin-bottom:0" data-i18n="simTitle">Schedule Simulation</span>
       <button class="icon-btn popover-close-btn" data-close="timePopover" title="Close">✕</button>
     </div>
-    <p class="popover-note">Positions are simulated from official GTFS timetables (no public live GPS feed exists).</p>
+    <p class="popover-note" data-i18n="simNote">Positions are simulated from official GTFS timetables (no public live GPS feed exists).</p>
     <div class="control-row">
-      <label>Service Day</label>
+      <label data-i18n="serviceDay">Service Day</label>
       <select id="serviceSelect"></select>
     </div>
     <div class="control-row">
-      <label>Speed</label>
+      <label data-i18n="speed">Speed</label>
       <div class="seg-btns" id="speedBtns">
         <button data-speed="1" class="active">1×</button>
         <button data-speed="10">10×</button>
@@ -80,10 +80,10 @@
       </div>
     </div>
     <div class="control-row">
-      <label>Time of Day: <strong id="scrubTimeLabel">Live</strong></label>
+      <label><span data-i18n="timeOfDay">Time of Day</span>: <strong id="scrubTimeLabel">Live</strong></label>
       <input type="range" id="timeScrubber" min="18000" max="86400" step="60" value="43200" />
     </div>
-    <button id="resetLiveBtn" class="secondary-btn full-width">Reset to Current IST Time</button>
+    <button id="resetLiveBtn" class="secondary-btn full-width" data-i18n="resetLive">Reset to Current IST Time</button>
   </div>
 
   <!-- Top Right: Theme, Regional Language & Info -->
@@ -111,9 +111,9 @@
   <!-- Lines Filter Menu Popover (Left) -->
   <div id="linesPopover" class="popover lines-popover hidden">
     <div class="popover-header-row">
-      <span class="popover-title" style="margin-bottom:0">Metro Lines</span>
+      <span class="popover-title" style="margin-bottom:0" data-i18n="metroLines">Metro Lines</span>
       <div class="popover-header-actions">
-        <button id="toggleAllLinesBtn" class="link-btn">All / None</button>
+        <button id="toggleAllLinesBtn" class="link-btn" data-i18n="allNone">All / None</button>
         <button class="icon-btn popover-close-btn" data-close="linesPopover" title="Close">✕</button>
       </div>
     </div>
@@ -123,31 +123,31 @@
   <!-- Layers Menu Popover -->
   <div id="layersPopover" class="popover layers-popover hidden">
     <div class="popover-header-row">
-      <span class="popover-title" style="margin-bottom:0">Map Layers</span>
+      <span class="popover-title" style="margin-bottom:0" data-i18n="mapLayers">Map Layers</span>
       <button class="icon-btn popover-close-btn" data-close="layersPopover" title="Close">✕</button>
     </div>
-    <label class="toggle-row"><input type="checkbox" id="layerTrains" checked /> <span>Metro trains (simulated)</span></label>
-    <label class="toggle-row"><input type="checkbox" id="layerLines" checked /> <span>Metro lines</span></label>
-    <label class="toggle-row"><input type="checkbox" id="layerStations" checked /> <span>Stations</span></label>
-    <label class="toggle-row"><input type="checkbox" id="layerLabels" checked /> <span>Station names</span></label>
-    <label class="toggle-row"><input type="checkbox" id="layerDepots" checked /> <span>Depots</span></label>
+    <label class="toggle-row"><input type="checkbox" id="layerTrains" checked /> <span data-i18n="layerTrains">Metro trains (simulated)</span></label>
+    <label class="toggle-row"><input type="checkbox" id="layerLines" checked /> <span data-i18n="layerLines">Metro lines</span></label>
+    <label class="toggle-row"><input type="checkbox" id="layerStations" checked /> <span data-i18n="layerStations">Stations</span></label>
+    <label class="toggle-row"><input type="checkbox" id="layerLabels" checked /> <span data-i18n="layerLabels">Station names</span></label>
+    <label class="toggle-row"><input type="checkbox" id="layerDepots" checked /> <span data-i18n="layerDepots">Depots</span></label>
   </div>
 
   <!-- Sources / About Modal -->
   <div id="aboutModal" class="modal-backdrop hidden">
     <div class="modal-card">
       <div class="modal-header">
-        <h3>About Metro Live Map</h3>
+        <h3 data-i18n="aboutTitle">About Metro Live Map</h3>
         <button id="closeAboutBtn" class="icon-btn">✕</button>
       </div>
       <div class="modal-body">
-        <p><strong>Schedule-Simulated Tracker:</strong> Indian metro networks do not publish public real-time train GPS or signaling feeds. Train positions, speeds, and countdowns here are computed in real time from official GTFS schedules.</p>
-        <h4>Data Sources</h4>
+        <p data-i18n="aboutIntro"><strong>Schedule-Simulated Tracker:</strong> Indian metro networks do not publish public real-time train GPS or signaling feeds. Train positions, speeds, and countdowns here are computed in real time from official GTFS schedules.</p>
+        <h4 data-i18n="dataSourcesHeading">Data Sources</h4>
         <ul>
-          <li><strong>Bengaluru (Namma Metro):</strong> <a href="https://github.com/Vonter/bmrcl-gtfs" target="_blank" rel="noopener">Vonter/bmrcl-gtfs</a></li>
-          <li><strong>Delhi (DMRC):</strong> Open Transit Data Delhi / DMRC GTFS</li>
-          <li><strong>Kochi (KMRL) &amp; Mumbai (MMOPL/MMMOCL/MMRCL):</strong> <a href="https://github.com/reclaimchennai/India_GTFS" target="_blank" rel="noopener">reclaimchennai/India_GTFS</a></li>
-          <li><strong>Base Map:</strong> <a href="https://openfreemap.org/" target="_blank" rel="noopener">OpenFreeMap</a> / OpenMapTiles / OpenStreetMap contributors.</li>
+          <li><strong data-i18n="srcBengaluru">Bengaluru (Namma Metro):</strong> <a href="https://github.com/Vonter/bmrcl-gtfs" target="_blank" rel="noopener">Vonter/bmrcl-gtfs</a></li>
+          <li><strong data-i18n="srcDelhi">Delhi (DMRC):</strong> <span data-i18n="srcDelhiDesc">Open Transit Data Delhi / DMRC GTFS</span></li>
+          <li><strong data-i18n="srcKochiMumbai">Kochi (KMRL) &amp; Mumbai (MMOPL/MMMOCL/MMRCL):</strong> <a href="https://github.com/reclaimchennai/India_GTFS" target="_blank" rel="noopener">reclaimchennai/India_GTFS</a></li>
+          <li><strong data-i18n="srcBasemap">Base Map:</strong> <a href="https://openfreemap.org/" target="_blank" rel="noopener">OpenFreeMap</a> / OpenMapTiles / OpenStreetMap.</li>
         </ul>
       </div>
     </div>
