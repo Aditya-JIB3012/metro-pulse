@@ -335,6 +335,43 @@ function buildStationsGeoJSON() {
   return { type: "FeatureCollection", features };
 }
 
+function buildDepotsGeoJSON() {
+  const features = [];
+  for (const d of metroData.depots || []) {
+    if (!activeLines.has(d.line)) continue;
+    const route = metroData.routes[d.line];
+    features.push({
+      type: "Feature",
+      properties: {
+        id: d.id,
+        name: d.name,
+        line: d.line,
+        color: route?.color || "#334155",
+      },
+      geometry: {
+        type: "Point",
+        coordinates: [d.lon, d.lat],
+      },
+    });
+  }
+  return { type: "FeatureCollection", features };
+}
+
+function ensureDepotIcon() {
+  if (!map || map.hasImage("depot-square")) return;
+  const size = 24;
+  const canvas = document.createElement("canvas");
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#ffffff";
+  ctx.beginPath();
+  ctx.roundRect(2, 2, size - 4, size - 4, 5);
+  ctx.fill();
+  const imgData = ctx.getImageData(0, 0, size, size);
+  map.addImage("depot-square", imgData, { sdf: true });
+}
+
 function buildTrainsGeoJSON(trains) {
   return {
     type: "FeatureCollection",
@@ -439,6 +476,53 @@ function setupMetroLayers() {
     });
   }
 
+  if (!map.getSource("metro-depots")) {
+    ensureDepotIcon();
+    map.addSource("metro-depots", {
+      type: "geojson",
+      data: buildDepotsGeoJSON(),
+    });
+    map.addLayer({
+      id: "metro-depots-icon",
+      type: "symbol",
+      source: "metro-depots",
+      layout: {
+        "icon-image": "depot-square",
+        "icon-size": ["interpolate", ["linear"], ["zoom"], 10, 0.85, 14, 1.15],
+        "icon-allow-overlap": true,
+        "text-field": "D",
+        "text-font": ["Noto Sans Regular"],
+        "text-size": 10,
+        "text-allow-overlap": true,
+      },
+      paint: {
+        "icon-color": ["get", "color"],
+        "icon-halo-color": isDark ? "#18181b" : "#ffffff",
+        "icon-halo-width": 1.5,
+        "text-color": "#ffffff",
+      },
+    });
+    map.addLayer({
+      id: "metro-depots-label",
+      type: "symbol",
+      source: "metro-depots",
+      minzoom: 11.2,
+      layout: {
+        "text-field": ["get", "name"],
+        "text-font": ["Noto Sans Regular"],
+        "text-size": 10.5,
+        "text-offset": [0, 1.3],
+        "text-anchor": "top",
+        "text-optional": true,
+      },
+      paint: {
+        "text-color": isDark ? "#e4e4e7" : "#374151",
+        "text-halo-color": isDark ? "#18181b" : "#ffffff",
+        "text-halo-width": 1.5,
+      },
+    });
+  }
+
   if (!map.getSource("metro-trains")) {
     map.addSource("metro-trains", {
       type: "geojson",
@@ -507,7 +591,13 @@ function bindMapInteractions() {
     openStationPanel(feat.properties.id);
   });
 
-  for (const layerId of ["metro-trains-dot", "metro-stations-circle"]) {
+  map.on("click", "metro-depots-icon", (e) => {
+    const feat = e.features?.[0];
+    if (!feat) return;
+    openDepotPanel(feat.properties.id);
+  });
+
+  for (const layerId of ["metro-trains-dot", "metro-stations-circle", "metro-depots-icon"]) {
     map.on("mouseenter", layerId, () => {
       map.getCanvas().style.cursor = "pointer";
     });
@@ -522,6 +612,7 @@ function applyLayerVisibility() {
   const showLines = document.getElementById("layerLines").checked ? "visible" : "none";
   const showStations = document.getElementById("layerStations").checked ? "visible" : "none";
   const showLabels = document.getElementById("layerLabels").checked ? "visible" : "none";
+  const showDepots = document.getElementById("layerDepots")?.checked ? "visible" : "none";
 
   const setVis = (id, v) => {
     if (map.getLayer(id)) map.setLayoutProperty(id, "visibility", v);
@@ -532,6 +623,8 @@ function applyLayerVisibility() {
   setVis("metro-lines-casing", showLines);
   setVis("metro-stations-circle", showStations);
   setVis("metro-stations-label", showLabels);
+  setVis("metro-depots-icon", showDepots);
+  setVis("metro-depots-label", showDepots);
 }
 
 function renderLineFilterPills(trains) {
@@ -559,6 +652,7 @@ function renderLineFilterPills(trains) {
       else activeLines.delete(route.id);
       map.getSource("metro-lines")?.setData(buildLinesGeoJSON());
       map.getSource("metro-stations")?.setData(buildStationsGeoJSON());
+      map.getSource("metro-depots")?.setData(buildDepotsGeoJSON());
       tickSimulation(true);
     };
     container.appendChild(row);
@@ -634,6 +728,25 @@ function renderSearchResults(query) {
     }
   }
 
+  const matchedDepots = (metroData.depots || []).filter(
+    (d) => !q || d.name.toLowerCase().includes(q) || "depot".includes(q)
+  );
+  if (matchedDepots.length) {
+    html += `<div class="section-label">Depots (${matchedDepots.length})</div>`;
+    for (const d of matchedDepots) {
+      const r = metroData.routes[d.line];
+      html += `
+        <div class="list-item" data-depot-id="${d.id}">
+          <div class="list-item-top">
+            <span>${d.name}</span>
+            <span class="line-badge" style="background:${r.color};color:${r.text_color}">${r.short_name}</span>
+          </div>
+          <div class="list-item-sub">${d.desc}</div>
+        </div>
+      `;
+    }
+  }
+
   if (!html) {
     html = `<p class="popover-note">No stations or lines found for "${query}".</p>`;
   }
@@ -644,6 +757,9 @@ function renderSearchResults(query) {
   });
   body.querySelectorAll("[data-route-id]").forEach((el) => {
     el.onclick = () => openLinePanel(el.dataset.routeId);
+  });
+  body.querySelectorAll("[data-depot-id]").forEach((el) => {
+    el.onclick = () => openDepotPanel(el.dataset.depotId);
   });
 }
 
@@ -771,6 +887,51 @@ function openLinePanel(routeId) {
     <div class="eta-row"><span>Service Day (${svc})</span><strong>${dailyTrips} scheduled trips</strong></div>
     <div class="section-label">Stations (${sampleTrip?.st.length || 0})</div>
     ${stopsHtml}
+  `;
+  body.querySelectorAll("[data-station-id]").forEach((el) => {
+    el.onclick = () => openStationPanel(el.dataset.stationId);
+  });
+}
+
+function openDepotPanel(depotId) {
+  const depot = (metroData.depots || []).find((d) => d.id === depotId);
+  if (!depot) return;
+  selectedTrainId = null;
+  selectedStationId = null;
+  followTrainId = null;
+  map.flyTo({ center: [depot.lon, depot.lat], zoom: Math.max(map.getZoom(), 13.8) });
+
+  const r = metroData.routes[depot.line];
+  document.getElementById("sidePanel").classList.remove("hidden");
+  document.getElementById("searchBoxWrap").classList.add("hidden");
+  document.getElementById("panelTitle").textContent = depot.name;
+  document.getElementById("panelSubtitle").textContent = "Metro Maintenance & Stabling Depot";
+
+  let nearest = null;
+  let bestKm = Infinity;
+  for (const st of Object.values(metroData.stations)) {
+    const km = haversineKm(depot.lon, depot.lat, st.lon, st.lat);
+    if (km < bestKm) {
+      bestKm = km;
+      nearest = st;
+    }
+  }
+
+  const body = document.getElementById("panelBody");
+  body.innerHTML = `
+    <div class="badge-row" style="margin-bottom:10px">
+      <span class="line-badge" style="background:${r.color};color:${r.text_color}">${r.short_name} Line</span>
+    </div>
+    <p class="popover-note" style="font-size:13px;color:var(--text-secondary)">${depot.desc}</p>
+    ${nearest ? `
+      <div class="section-label">Nearest Station</div>
+      <div class="list-item" data-station-id="${nearest.id}">
+        <div class="list-item-top">
+          <span>${nearest.name}</span>
+          <span class="eta-clock">${bestKm.toFixed(2)} km</span>
+        </div>
+      </div>
+    ` : ""}
   `;
   body.querySelectorAll("[data-station-id]").forEach((el) => {
     el.onclick = () => openStationPanel(el.dataset.stationId);
@@ -939,6 +1100,7 @@ async function switchCity(cityId) {
   if (map) {
     map.getSource("metro-lines")?.setData(buildLinesGeoJSON());
     map.getSource("metro-stations")?.setData(buildStationsGeoJSON());
+    map.getSource("metro-depots")?.setData(buildDepotsGeoJSON());
     map.getSource("walk-line")?.setData({ type: "FeatureCollection", features: [] });
     map.flyTo({ center: CITIES[cityId].center, zoom: CITIES[cityId].zoom, duration: 900 });
     tickSimulation(true);
@@ -1053,6 +1215,7 @@ async function init() {
     else activeLines = new Set(allIds);
     map.getSource("metro-lines")?.setData(buildLinesGeoJSON());
     map.getSource("metro-stations")?.setData(buildStationsGeoJSON());
+    map.getSource("metro-depots")?.setData(buildDepotsGeoJSON());
     tickSimulation(true);
   };
 
@@ -1090,7 +1253,7 @@ async function init() {
     tickSimulation(true);
   };
 
-  ["layerTrains", "layerLines", "layerStations", "layerLabels"].forEach((id) => {
+  ["layerTrains", "layerLines", "layerStations", "layerLabels", "layerDepots"].forEach((id) => {
     document.getElementById(id).onchange = applyLayerVisibility;
   });
 
