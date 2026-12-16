@@ -355,7 +355,15 @@ function computeActiveTrains(sec) {
   for (const trip of metroData.trips) {
     if (trip.s !== svc) continue;
     if (!activeLines.has(trip.r)) continue;
-    if (sec < trip.start || sec > trip.end) continue;
+
+    let evalSec = sec;
+    if (sec >= trip.start && sec <= trip.end) {
+      evalSec = sec;
+    } else if (trip.end >= 86400 && sec + 86400 >= trip.start && sec + 86400 <= trip.end) {
+      evalSec = sec + 86400;
+    } else {
+      continue;
+    }
 
     const st = trip.st;
     let posDist = st[0][3];
@@ -367,7 +375,7 @@ function computeActiveTrains(sec) {
 
     for (let i = 0; i < st.length; i++) {
       const [sid, arr, dep, dist] = st[i];
-      if (sec >= arr && sec <= dep) {
+      if (evalSec >= arr && evalSec <= dep) {
         posDist = dist;
         status = `At ${metroData.stations[sid]?.name || sid}`;
         prevStationId = sid;
@@ -376,10 +384,10 @@ function computeActiveTrains(sec) {
         speedKmh = 0;
         break;
       }
-      if (i + 1 < st.length && sec > dep && sec < st[i + 1][1]) {
+      if (i + 1 < st.length && evalSec > dep && evalSec < st[i + 1][1]) {
         const [nsid, narr, , ndist] = st[i + 1];
         const dt = narr - dep;
-        const frac = dt > 0 ? (sec - dep) / dt : 0;
+        const frac = dt > 0 ? (evalSec - dep) / dt : 0;
         posDist = dist + frac * (ndist - dist);
         prevStationId = sid;
         nextStationId = nsid;
@@ -986,8 +994,13 @@ function openStationPanel(stationId) {
     if (trip.s !== svc) continue;
     for (let i = 0; i < trip.st.length - 1; i++) {
       const [sid, , dep] = trip.st[i];
-      if (sid === stationId && dep >= simSec && dep <= simSec + 3600) {
+      if (sid !== stationId) continue;
+      if (dep >= simSec && dep <= simSec + 3600) {
         upcoming.push({ trip, dep });
+        break;
+      }
+      if (simSec < 7200 && dep >= 86400 && dep - 86400 >= simSec && dep - 86400 <= simSec + 3600) {
+        upcoming.push({ trip, dep: dep - 86400 });
         break;
       }
     }
@@ -1162,10 +1175,11 @@ function openTrainPanel(tripId) {
     ? `${match.status} · ~${match.speedKmh} km/h (scheduled)`
     : `Scheduled trip ${trip.id}`;
 
+  const evalSec = trip.end >= 86400 && simSec < 7200 ? simSec + 86400 : simSec;
   const stopsHtml = trip.st
     .map(([sid, arr]) => {
       const st = metroData.stations[sid];
-      const passed = arr < simSec;
+      const passed = arr < evalSec;
       return `
         <div class="eta-row" style="opacity:${passed ? 0.5 : 1};cursor:pointer" data-station-id="${sid}">
           <span>${st?.name || sid}</span>
