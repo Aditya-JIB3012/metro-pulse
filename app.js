@@ -38,6 +38,18 @@ const I18N = {
     srcDelhiDesc: "Open Transit Data Delhi / DMRC GTFS",
     srcKochiMumbai: "Kochi (KMRL) & Mumbai (MMOPL/MMMOCL/MMRCL):",
     srcBasemap: "Base Map:",
+    welcomeTitle: "Welcome to Metro Live Map",
+    welcomeSubtitle: "Bengaluru · Delhi · Kochi · Mumbai",
+    welcomeIntro: "Explore India's metro networks on an interactive map with real-time schedule-simulated train movements, station countdowns, and depot locations.",
+    wFeat1Title: "Moving Trains & Arrows",
+    wFeat1Desc: "Colored markers with directional arrows show where trains are right now from official GTFS timetables. Click any train to view its stops or follow it.",
+    wFeat2Title: "Stations, Countdowns & Depots",
+    wFeat2Desc: "Click any station (or use Search) for next 60-minute departures and walking distance. Square D markers show metro depots.",
+    wFeat3Title: "Time Travel & Speed",
+    wFeat3Desc: "Tap ⏱ 1× at the top to scrub to any time of day, switch service days, or watch trains move at 10× / 60× speed.",
+    wFeat4Title: "Cities, Filters & Languages",
+    wFeat4Desc: "Switch cities at the top-left, filter routes in Lines, toggle map overlays in Layers, or switch to regional languages & dark mode.",
+    welcomeCta: "Explore Map",
   },
   kn: {
     search: "ಹುಡುಕಿ",
@@ -73,6 +85,18 @@ const I18N = {
     srcDelhiDesc: "ಓಪನ್ ಟ್ರಾನ್ಸಿಟ್ ಡೇಟಾ ದೆಹಲಿ / DMRC GTFS",
     srcKochiMumbai: "ಕೊಚ್ಚಿ (KMRL) & ಮುಂಬೈ (MMOPL/MMMOCL/MMRCL):",
     srcBasemap: "ಮೂಲ ನಕ್ಷೆ:",
+    welcomeTitle: "ಮೆಟ್ರೋ ಲೈವ್ ನಕ್ಷೆಗೆ ಸ್ವಾಗತ",
+    welcomeSubtitle: "ಬೆಂಗಳೂರು · ದೆಹಲಿ · ಕೊಚ್ಚಿ · ಮುಂಬೈ",
+    welcomeIntro: "ಅಧಿಕೃತ GTFS ವೇಳಾಪಟ್ಟಿಯ ಆಧಾರದ ಮೇಲೆ ರೈಲುಗಳ ಸಂಚಾರ, ನಿಲ್ದಾಣದ ನಿರ್ಗಮನ ಸಮಯ ಮತ್ತು ಡಿಪೋಗಳ ಸ್ಥಳಗಳನ್ನು ನಕ್ಷೆಯಲ್ಲಿ ನೋಡಿ.",
+    wFeat1Title: "ಚಲಿಸುವ ರೈಲುಗಳು ಮತ್ತು ದಿಕ್ಕಿನ ಬಾಣಗಳು",
+    wFeat1Desc: "ಬಣ್ಣದ ಗುರುತುಗಳು ಮತ್ತು ಬಾಣಗಳು ರೈಲುಗಳು ಈಗ ಎಲ್ಲಿವೆ ಎಂಬುದನ್ನು ತೋರಿಸುತ್ತವೆ. ನಿಲುಗಡೆಗಳನ್ನು ನೋಡಲು ಯಾವುದೇ ರೈಲನ್ನು ಕ್ಲಿಕ್ ಮಾಡಿ.",
+    wFeat2Title: "ನಿಲ್ದಾಣಗಳು, ಸಮಯ ಮತ್ತು ಡಿಪೋಗಳು",
+    wFeat2Desc: "ಮುಂದಿನ 60 ನಿಮಿಷಗಳ ರೈಲು ಸಮಯವನ್ನು ನೋಡಲು ನಿಲ್ದಾಣವನ್ನು ಕ್ಲಿಕ್ ಮಾಡಿ. ಚೌಕದ D ಗುರುತುಗಳು ಮೆಟ್ರೋ ಡಿಪೋಗಳನ್ನು ತೋರಿಸುತ್ತವೆ.",
+    wFeat3Title: "ಸಮಯ ಮತ್ತು ವೇಗ ನಿಯಂತ್ರಣ",
+    wFeat3Desc: "ದಿನದ ಯಾವುದೇ ಸಮಯವನ್ನು ನೋಡಲು ಅಥವಾ 10× / 60× ವೇಗದಲ್ಲಿ ರೈಲುಗಳನ್ನು ನೋಡಲು ⏱ 1× ಒತ್ತಿರಿ.",
+    wFeat4Title: "ನಗರಗಳು, ಫಿಲ್ಟರ್‌ಗಳು ಮತ್ತು ಭಾಷೆ",
+    wFeat4Desc: "ಮೇಲ್ಭಾಗದಲ್ಲಿ ನಗರಗಳನ್ನು ಬದಲಾಯಿಸಿ, Lines ನಲ್ಲಿ ಮಾರ್ಗಗಳನ್ನು ಫಿಲ್ಟರ್ ಮಾಡಿ, ಅಥವಾ ಡಾರ್ಕ್ ಮೋಡ್ ಬಳಸಿ.",
+    welcomeCta: "ನಕ್ಷೆ ನೋಡಿ",
   },
   hi: {
     search: "खोजें",
@@ -108,6 +132,18 @@ const I18N = {
     srcDelhiDesc: "ओपन ट्रांज़िट डेटा दिल्ली / DMRC GTFS",
     srcKochiMumbai: "कोच्चि (KMRL) और मुंबई (MMOPL/MMMOCL/MMRCL):",
     srcBasemap: "बेस मैप:",
+    welcomeTitle: "मेट्रो लाइव मैप में आपका स्वागत है",
+    welcomeSubtitle: "बेंगलुरु · दिल्ली · कोच्चि · मुंबई",
+    welcomeIntro: "आधिकारिक GTFS समय-सारिणी के आधार पर ट्रेनों की रीयल-टाइम स्थिति, स्टेशन काउंटडाउन और डिपो की जानकारी इंटरैक्टिव मैप पर देखें।",
+    wFeat1Title: "चलती ट्रेनें और दिशा तीर",
+    wFeat1Desc: "तीर वाले रंगीन मार्कर दिखाते हैं कि ट्रेनें अभी कहाँ और किस दिशा में जा रही हैं। स्टॉप देखने के लिए किसी भी ट्रेन पर क्लिक करें।",
+    wFeat2Title: "स्टेशन, समय और डिपो",
+    wFeat2Desc: "अगले 60 मिनट की ट्रेनें देखने के लिए किसी भी स्टेशन पर क्लिक करें (या खोजें)। चौकोर D आइकन मेट्रो डिपो दिखाते हैं।",
+    wFeat3Title: "समय और गति नियंत्रण",
+    wFeat3Desc: "दिन का कोई भी समय देखने या 10× / 60× गति से ट्रेनों को चलते देखने के लिए ऊपर ⏱ 1× पर टैप करें।",
+    wFeat4Title: "शहर, फ़िल्टर और भाषाएँ",
+    wFeat4Desc: "ऊपर बाईं ओर शहर बदलें, Lines से रूट चुनें, Layers से मैप बदलें, या हिंदी व डार्क मोड चालू करें।",
+    welcomeCta: "मैप देखें",
   },
   ml: {
     search: "തിരയുക",
@@ -143,6 +179,18 @@ const I18N = {
     srcDelhiDesc: "ഓപ്പൺ ട്രാൻസിറ്റ് ഡാറ്റ ഡൽഹി / DMRC GTFS",
     srcKochiMumbai: "കൊച്ചി (KMRL) & മുംബൈ (MMOPL/MMMOCL/MMRCL):",
     srcBasemap: "അടിസ്ഥാന മാപ്പ്:",
+    welcomeTitle: "മെട്രോ ലൈവ് മാപ്പിലേക്ക് സ്വാഗതം",
+    welcomeSubtitle: "ബെംഗളൂരു · ഡൽഹി · കൊച്ചി · മുംബൈ",
+    welcomeIntro: "ഔദ്യോഗിക GTFS സമയക്രമം അടിസ്ഥാനമാക്കി ട്രെയിനുകളുടെ നീക്കം, സ്റ്റേഷൻ സമയങ്ങൾ, ഡിപ്പോകൾ എന്നിവ മാപ്പിൽ തത്സമയം കാണുക.",
+    wFeat1Title: "നീങ്ങുന്ന ട്രെയിനുകളും ദിശാസൂചിയും",
+    wFeat1Desc: "അടയാളങ്ങളിലെ അമ്പടയാളങ്ങൾ ട്രെയിനുകൾ ഇപ്പോൾ എവിടെയാണെന്നും ഏത് ദിശയിലേക്കാണെന്നും കാണിക്കുന്നു. സ്റ്റോപ്പുകൾ കാണാൻ ട്രെയിനിൽ ക്ലിക്ക് ചെയ്യുക.",
+    wFeat2Title: "സ്റ്റേഷനുകൾ, സമയങ്ങൾ, ഡിപ്പോകൾ",
+    wFeat2Desc: "അടുത്ത 60 മിനിറ്റിലെ ട്രെയിനുകൾ കാണാൻ സ്റ്റേഷനിൽ ക്ലിക്ക് ചെയ്യുക. ചതുരാകൃതിയിലുള്ള D അടയാളങ്ങൾ ഡിപ്പോകളെ കാണിക്കുന്നു.",
+    wFeat3Title: "സമയവും വേഗതയും",
+    wFeat3Desc: "ദിവസത്തിലെ ഏത് സമയവും കാണാനോ 10× / 60× വേഗതയിൽ കാണാനോ മുകളിൽ ⏱ 1× അമർത്തുക.",
+    wFeat4Title: "നഗരങ്ങൾ, ഫിൽട്ടറുകൾ, ഭാഷ",
+    wFeat4Desc: "മുകളിൽ ഇടതുവശത്ത് നഗരം മാറ്റുക, Lines വഴി റൂട്ടുകൾ തിരഞ്ഞെടുക്കുക, അല്ലെങ്കിൽ മലയാളം & ഡാർക്ക് മോഡ് ഉപയോഗിക്കുക.",
+    welcomeCta: "മാപ്പ് തുറക്കുക",
   },
   mr: {
     search: "शोधा",
@@ -178,6 +226,18 @@ const I18N = {
     srcDelhiDesc: "ओपन ट्रान्झिट डेटा दिल्ली / DMRC GTFS",
     srcKochiMumbai: "कोची (KMRL) आणि मुंबई (MMOPL/MMMOCL/MMRCL):",
     srcBasemap: "बेस मॅप:",
+    welcomeTitle: "मेट्रो लाइव्ह मॅप मध्ये स्वागत आहे",
+    welcomeSubtitle: "बेंगळुरू · दिल्ली · कोची · मुंबई",
+    welcomeIntro: "अधिकृत GTFS वेळापत्रकानुसार गाड्यांची हालचाल, स्थानकांवरील वेळा आणि डेपोची माहिती नकाशावर पहा.",
+    wFeat1Title: "धावणाऱ्या गाड्या आणि दिशा बाण",
+    wFeat1Desc: "बाण असलेले रंगीत आयकॉन गाड्या सध्या कुठे व कोणत्या दिशेने जात आहेत ते दाखवतात. थांबे पाहण्यासाठी कोणत्याही गाडीवर क्लिक करा.",
+    wFeat2Title: "स्थानके, वेळा आणि डेपो",
+    wFeat2Desc: "पुढील ६० मिनिटांच्या गाड्या पाहण्यासाठी कोणत्याही स्थानकावर क्लिक करा. चौकोनी D चिन्हे मेट्रो डेपो दाखवतात.",
+    wFeat3Title: "वेळ आणि वेग नियंत्रण",
+    wFeat3Desc: "दिवसाची कोणतीही वेळ पाहण्यासाठी किंवा 10× / 60× वेगाने गाड्या पाहण्यासाठी वर ⏱ 1× वर टॅप करा.",
+    wFeat4Title: "शहरे, फिल्टर आणि भाषा",
+    wFeat4Desc: "वर डावीकडे शहर बदला, Lines मधून मार्ग निवडा, किंवा मराठी व डार्क मोड वापरा.",
+    welcomeCta: "नकाशा पहा",
   },
 };
 
@@ -318,14 +378,24 @@ function haversineKm(lon1, lat1, lon2, lat2) {
   return 2 * R * Math.asin(Math.sqrt(a));
 }
 
+function segBearing(p1, p2) {
+  const latMid = ((p1[1] + p2[1]) / 2) * (Math.PI / 180);
+  const dx = (p2[0] - p1[0]) * Math.cos(latMid);
+  const dy = p2[1] - p1[1];
+  return (Math.atan2(dx, dy) * 180) / Math.PI;
+}
+
 function interpolateShape(shapePts, targetDist) {
   if (!shapePts || shapePts.length === 0) return null;
-  if (targetDist <= shapePts[0][2]) {
+  if (shapePts.length === 1) {
     return { lon: shapePts[0][0], lat: shapePts[0][1], bearing: 0 };
+  }
+  if (targetDist <= shapePts[0][2]) {
+    return { lon: shapePts[0][0], lat: shapePts[0][1], bearing: segBearing(shapePts[0], shapePts[1]) };
   }
   const last = shapePts[shapePts.length - 1];
   if (targetDist >= last[2]) {
-    return { lon: last[0], lat: last[1], bearing: 0 };
+    return { lon: last[0], lat: last[1], bearing: segBearing(shapePts[shapePts.length - 2], last) };
   }
 
   // Binary search for segment
@@ -343,8 +413,7 @@ function interpolateShape(shapePts, targetDist) {
   const t = span > 0 ? (targetDist - p1[2]) / span : 0;
   const lon = p1[0] + t * (p2[0] - p1[0]);
   const lat = p1[1] + t * (p2[1] - p1[1]);
-  const bearing = (Math.atan2(p2[0] - p1[0], p2[1] - p1[1]) * 180) / Math.PI;
-  return { lon, lat, bearing };
+  return { lon, lat, bearing: segBearing(p1, p2) };
 }
 
 function computeActiveTrains(sec) {
@@ -585,6 +654,7 @@ function buildTrainsGeoJSON(trains) {
         route_id: t.trip.r,
         headsign: t.trip.h,
         color: t.color,
+        bearing: Math.round(t.bearing),
         selected: t.trip.id === selectedTrainId ? 1 : 0,
       },
       geometry: {
@@ -593,6 +663,28 @@ function buildTrainsGeoJSON(trains) {
       },
     })),
   };
+}
+
+function ensureTrainArrowIcon() {
+  if (!map || map.hasImage("train-arrow")) return;
+  const size = 24;
+  const c = document.createElement("canvas");
+  c.width = size;
+  c.height = size;
+  const ctx = c.getContext("2d");
+  ctx.fillStyle = "#ffffff";
+  ctx.strokeStyle = "rgba(17, 24, 39, 0.75)";
+  ctx.lineWidth = 2;
+  ctx.lineJoin = "round";
+  ctx.beginPath();
+  ctx.moveTo(12, 4);
+  ctx.lineTo(19, 18);
+  ctx.lineTo(12, 14.5);
+  ctx.lineTo(5, 18);
+  ctx.closePath();
+  ctx.stroke();
+  ctx.fill();
+  map.addImage("train-arrow", ctx.getImageData(0, 0, size, size), { pixelRatio: 2 });
 }
 
 function setupMetroLayers() {
@@ -735,6 +827,7 @@ function setupMetroLayers() {
   }
 
   if (!map.getSource("metro-trains")) {
+    ensureTrainArrowIcon();
     map.addSource("metro-trains", {
       type: "geojson",
       data: { type: "FeatureCollection", features: [] },
@@ -745,7 +838,7 @@ function setupMetroLayers() {
       source: "metro-trains",
       filter: ["==", ["get", "selected"], 1],
       paint: {
-        "circle-radius": 13,
+        "circle-radius": 14,
         "circle-color": "rgba(249, 115, 22, 0.25)",
         "circle-stroke-width": 2,
         "circle-stroke-color": "#f97316",
@@ -756,10 +849,23 @@ function setupMetroLayers() {
       type: "circle",
       source: "metro-trains",
       paint: {
-        "circle-radius": ["interpolate", ["linear"], ["zoom"], 10, 5.5, 15, 9],
+        "circle-radius": ["interpolate", ["linear"], ["zoom"], 10, 7, 15, 10.5],
         "circle-color": ["get", "color"],
-        "circle-stroke-width": 2.2,
+        "circle-stroke-width": 2,
         "circle-stroke-color": "#ffffff",
+      },
+    });
+    map.addLayer({
+      id: "metro-trains-arrow",
+      type: "symbol",
+      source: "metro-trains",
+      layout: {
+        "icon-image": "train-arrow",
+        "icon-rotate": ["get", "bearing"],
+        "icon-rotation-alignment": "map",
+        "icon-allow-overlap": true,
+        "icon-ignore-placement": true,
+        "icon-size": ["interpolate", ["linear"], ["zoom"], 10, 0.9, 15, 1.35],
       },
     });
   }
@@ -796,6 +902,12 @@ function bindMapInteractions() {
     openTrainPanel(feat.properties.id);
   });
 
+  map.on("click", "metro-trains-arrow", (e) => {
+    const feat = e.features?.[0];
+    if (!feat) return;
+    openTrainPanel(feat.properties.id);
+  });
+
   map.on("click", "metro-stations-circle", (e) => {
     const feat = e.features?.[0];
     if (!feat) return;
@@ -808,7 +920,17 @@ function bindMapInteractions() {
     openDepotPanel(feat.properties.id);
   });
 
-  for (const layerId of ["metro-trains-dot", "metro-stations-circle", "metro-depots-icon"]) {
+  map.on("click", (e) => {
+    const hits = map.queryRenderedFeatures(e.point, {
+      layers: ["metro-trains-dot", "metro-trains-arrow", "metro-stations-circle", "metro-depots-icon"],
+    });
+    if (hits.length === 0 && (selectedStationId || selectedTrainId)) {
+      clearSelection();
+      document.getElementById("sidePanel").classList.add("hidden");
+    }
+  });
+
+  for (const layerId of ["metro-trains-dot", "metro-trains-arrow", "metro-stations-circle", "metro-depots-icon"]) {
     map.on("mouseenter", layerId, () => {
       map.getCanvas().style.cursor = "pointer";
     });
@@ -829,6 +951,7 @@ function applyLayerVisibility() {
     if (map.getLayer(id)) map.setLayoutProperty(id, "visibility", v);
   };
   setVis("metro-trains-dot", showTrains);
+  setVis("metro-trains-arrow", showTrains);
   setVis("metro-trains-halo", showTrains);
   setVis("metro-lines-layer", showLines);
   setVis("metro-lines-casing", showLines);
@@ -870,11 +993,20 @@ function renderLineFilterPills(trains) {
   }
 }
 
-function openSearchPanel(initialQuery = "") {
-  const city = CITIES[currentCityId];
+function clearSelection() {
+  const hadStation = selectedStationId !== null;
+  const hadTrain = selectedTrainId !== null;
   selectedTrainId = null;
   selectedStationId = null;
   followTrainId = null;
+  if (hadStation) map?.getSource("metro-stations")?.setData(buildStationsGeoJSON());
+  if (hadTrain) tickSimulation(true);
+  map?.getSource("walk-line")?.setData({ type: "FeatureCollection", features: [] });
+}
+
+function openSearchPanel(initialQuery = "") {
+  const city = CITIES[currentCityId];
+  clearSelection();
   document.getElementById("sidePanel").classList.remove("hidden");
   document.getElementById("searchBoxWrap").classList.remove("hidden");
   document.getElementById("panelTitle").textContent = city.name;
@@ -1112,9 +1244,7 @@ function openLinePanel(routeId) {
 function openDepotPanel(depotId) {
   const depot = (metroData.depots || []).find((d) => d.id === depotId);
   if (!depot) return;
-  selectedTrainId = null;
-  selectedStationId = null;
-  followTrainId = null;
+  clearSelection();
   map.flyTo({ center: [depot.lon, depot.lat], zoom: Math.max(map.getZoom(), 13.8) });
 
   const r = metroData.routes[depot.line];
@@ -1160,8 +1290,10 @@ function openTrainPanel(tripId) {
   const trip = match?.trip || metroData.trips.find((t) => t.id === tripId);
   if (!trip) return;
 
+  const hadStation = selectedStationId !== null;
   selectedTrainId = tripId;
   selectedStationId = null;
+  if (hadStation) map?.getSource("metro-stations")?.setData(buildStationsGeoJSON());
   const r = metroData.routes[trip.r];
 
   if (match) {
@@ -1416,9 +1548,7 @@ async function init() {
   document.getElementById("searchToggleBtn").onclick = () => openSearchPanel("");
   document.getElementById("closePanelBtn").onclick = () => {
     document.getElementById("sidePanel").classList.add("hidden");
-    selectedTrainId = null;
-    selectedStationId = null;
-    followTrainId = null;
+    clearSelection();
   };
   document.getElementById("searchInput").addEventListener("input", (e) => {
     renderSearchResults(e.target.value);
@@ -1473,8 +1603,33 @@ async function init() {
     if (e.key === "Escape") {
       closeAllPopovers();
       document.getElementById("aboutModal").classList.add("hidden");
+      dismissWelcome();
+      clearSelection();
+      document.getElementById("sidePanel").classList.add("hidden");
     }
   });
+
+  function dismissWelcome() {
+    document.getElementById("welcomeModal").classList.add("hidden");
+    try { localStorage.setItem("metro_welcome_seen", "1"); } catch (_) {}
+  }
+
+  document.getElementById("helpBtn").onclick = () => {
+    document.getElementById("welcomeModal").classList.remove("hidden");
+  };
+  document.getElementById("closeWelcomeBtn").onclick = dismissWelcome;
+  document.getElementById("startExploringBtn").onclick = dismissWelcome;
+  document.getElementById("welcomeModal").addEventListener("click", (e) => {
+    if (e.target.id === "welcomeModal") dismissWelcome();
+  });
+
+  try {
+    if (!localStorage.getItem("metro_welcome_seen")) {
+      document.getElementById("welcomeModal").classList.remove("hidden");
+    }
+  } catch (_) {
+    document.getElementById("welcomeModal").classList.remove("hidden");
+  }
 
   document.getElementById("aboutModal").addEventListener("click", (e) => {
     if (e.target.id === "aboutModal") {

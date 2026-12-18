@@ -86,10 +86,11 @@
     <button id="resetLiveBtn" class="secondary-btn full-width" data-i18n="resetLive">Reset to Current IST Time</button>
   </div>
 
-  <!-- Top Right: Theme, Regional Language & Info -->
+  <!-- Top Right: Theme, Regional Language, Guide & Info -->
   <div class="top-right">
     <button id="themeToggleBtn" class="circle-btn" title="Switch to dark mode" aria-label="Toggle light/dark mode">🌙</button>
     <button id="langToggleBtn" class="pill-btn" title="Toggle English / Regional Language">En / ಕ</button>
+    <button id="helpBtn" class="circle-btn" title="How to use this map" aria-label="App guide">?</button>
     <button id="aboutBtn" class="pill-btn" title="Data sources & how this works">ⓘ Sources</button>
   </div>
 
@@ -131,6 +132,55 @@
     <label class="toggle-row"><input type="checkbox" id="layerStations" checked /> <span data-i18n="layerStations">Stations</span></label>
     <label class="toggle-row"><input type="checkbox" id="layerLabels" checked /> <span data-i18n="layerLabels">Station names</span></label>
     <label class="toggle-row"><input type="checkbox" id="layerDepots" checked /> <span data-i18n="layerDepots">Depots</span></label>
+  </div>
+
+  <!-- Initial Welcome / App Guide Modal -->
+  <div id="welcomeModal" class="modal-backdrop hidden">
+    <div class="modal-card welcome-card">
+      <div class="modal-header">
+        <div>
+          <h3 data-i18n="welcomeTitle">Welcome to Metro Live Map</h3>
+          <span class="panel-subtitle" data-i18n="welcomeSubtitle">Bengaluru · Delhi · Kochi · Mumbai</span>
+        </div>
+        <button id="closeWelcomeBtn" class="icon-btn" title="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="welcome-intro" data-i18n="welcomeIntro">Explore India's metro networks on an interactive map with real-time schedule-simulated train movements, station countdowns, and depot locations.</p>
+        <div class="welcome-grid">
+          <div class="welcome-item">
+            <span class="welcome-icon">🚆</span>
+            <div>
+              <strong data-i18n="wFeat1Title">Moving Trains &amp; Arrows</strong>
+              <p data-i18n="wFeat1Desc">Colored markers with directional arrows show where trains are right now from official GTFS timetables. Click any train to view its stops or follow it.</p>
+            </div>
+          </div>
+          <div class="welcome-item">
+            <span class="welcome-icon">📍</span>
+            <div>
+              <strong data-i18n="wFeat2Title">Stations, Countdowns &amp; Depots</strong>
+              <p data-i18n="wFeat2Desc">Click any station (or use Search) for next 60-minute departures and walking distance. Square <strong>D</strong> markers show metro depots.</p>
+            </div>
+          </div>
+          <div class="welcome-item">
+            <span class="welcome-icon">⏱️</span>
+            <div>
+              <strong data-i18n="wFeat3Title">Time Travel &amp; Speed</strong>
+              <p data-i18n="wFeat3Desc">Tap <strong>⏱ 1×</strong> at the top to scrub to any time of day, switch service days, or watch trains move at <strong>10× / 60×</strong> speed.</p>
+            </div>
+          </div>
+          <div class="welcome-item">
+            <span class="welcome-icon">🎛️</span>
+            <div>
+              <strong data-i18n="wFeat4Title">Cities, Filters &amp; Languages</strong>
+              <p data-i18n="wFeat4Desc">Switch cities at the top-left, filter routes in <strong>Lines</strong>, toggle map overlays in <strong>Layers</strong>, or switch to regional languages &amp; dark mode.</p>
+            </div>
+          </div>
+        </div>
+        <div class="welcome-footer">
+          <button id="startExploringBtn" class="primary-btn full-width" data-i18n="welcomeCta">Explore Map</button>
+        </div>
+      </div>
+    </div>
   </div>
 
   <!-- Sources / About Modal -->

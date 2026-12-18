@@ -688,6 +688,78 @@ html, body {
   color: var(--accent);
 }
 
+.welcome-card {
+  width: 520px;
+  max-height: 88vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.welcome-card .modal-body {
+  overflow-y: auto;
+}
+
+.welcome-intro {
+  margin-bottom: 14px;
+  color: var(--text-primary);
+}
+
+.welcome-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.welcome-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+}
+
+.welcome-icon {
+  font-size: 20px;
+  line-height: 1.2;
+  flex-shrink: 0;
+}
+
+.welcome-item strong {
+  display: block;
+  font-size: 13px;
+  color: var(--text-primary);
+  margin-bottom: 2px;
+}
+
+.welcome-item p {
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+.welcome-footer {
+  margin-top: 14px;
+}
+
+.primary-btn {
+  padding: 10px 16px;
+  border-radius: 10px;
+  border: none;
+  background: #009933;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: opacity 0.15s ease, transform 0.1s ease;
+}
+
+.primary-btn:hover {
+  opacity: 0.92;
+  transform: translateY(-1px);
+}
+
 /* Custom Train Marker */
 .train-marker {
   width: 24px;
