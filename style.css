@@ -1018,11 +1018,17 @@ body.dark .maplibregl-ctrl-attrib a {
 
   /* Popovers & Side panel fit cleanly on mobile */
   .popover {
-    top: calc(136px + env(safe-area-inset-top));
+    top: calc(90px + env(safe-area-inset-top));
     left: 10px;
     right: 10px;
     transform: none;
     width: auto;
+  }
+
+  /* Prevent iOS Safari from auto-zooming the page when tapping inputs */
+  #searchInput,
+  .control-row select {
+    font-size: 16px;
   }
 
   .lines-popover,

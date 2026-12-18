@@ -583,6 +583,7 @@ let selectedTrainId = null;
 let selectedStationId = null;
 let followTrainId = null;
 let userLocation = null;
+let preFocusView = null;
 
 function getISTSeconds() {
   const now = new Date();
@@ -1211,9 +1212,9 @@ function bindMapInteractions() {
       layers: ["metro-trains-dot", "metro-trains-arrow", "metro-stations-circle", "metro-depots-icon"],
     });
     if (hits.length === 0 && (selectedStationId || selectedTrainId || followTrainId)) {
-      clearSelection();
+      clearSelection(true);
       document.getElementById("sidePanel").classList.add("hidden");
-  document.getElementById("panelBody").scrollTop = 0;
+      document.getElementById("panelBody").scrollTop = 0;
     }
   });
 
@@ -1293,7 +1294,13 @@ function buildUserLocationGeoJSON() {
   };
 }
 
-function clearSelection() {
+function savePreFocusView() {
+  if (!preFocusView && map) {
+    preFocusView = { center: map.getCenter().toArray(), zoom: map.getZoom() };
+  }
+}
+
+function clearSelection(restoreView = false) {
   const hadStation = selectedStationId !== null;
   const hadTrain = selectedTrainId !== null;
   selectedTrainId = null;
@@ -1302,6 +1309,10 @@ function clearSelection() {
   if (hadStation) map?.getSource("metro-stations")?.setData(buildStationsGeoJSON());
   if (hadTrain) tickSimulation(true);
   map?.getSource("walk-line")?.setData({ type: "FeatureCollection", features: [] });
+  if (restoreView && preFocusView && map) {
+    map.flyTo({ center: preFocusView.center, zoom: preFocusView.zoom, duration: 700 });
+    preFocusView = null;
+  }
 }
 
 function openSearchPanel(initialQuery = "") {
@@ -1413,6 +1424,7 @@ function openStationPanel(stationId, activeTabLine = null) {
   selectedStationId = stationId;
   selectedTrainId = null;
   followTrainId = null;
+  savePreFocusView();
   map.flyTo({ center: [st.lon, st.lat], zoom: Math.max(map.getZoom(), 14) });
 
   document.getElementById("sidePanel").classList.remove("hidden");
@@ -1564,6 +1576,7 @@ function openDepotPanel(depotId) {
   const depot = (metroData.depots || []).find((d) => d.id === depotId);
   if (!depot) return;
   clearSelection();
+  savePreFocusView();
   map.flyTo({ center: [depot.lon, depot.lat], zoom: Math.max(map.getZoom(), 13.8) });
 
   const r = metroData.routes[depot.line];
@@ -1617,6 +1630,7 @@ function openTrainPanel(tripId) {
   const r = metroData.routes[trip.r];
 
   if (match) {
+    savePreFocusView();
     map.flyTo({ center: [match.lon, match.lat], zoom: Math.max(map.getZoom(), 13.5) });
   }
 
@@ -1844,6 +1858,7 @@ async function switchCity(cityId, { isAutoDetect = false } = {}) {
   selectedTrainId = null;
   selectedStationId = null;
   followTrainId = null;
+  preFocusView = null;
   document.getElementById("sidePanel").classList.add("hidden");
   document.getElementById("panelBody").scrollTop = 0;
 
@@ -1912,8 +1927,8 @@ async function init() {
   document.getElementById("searchToggleBtn").onclick = () => openSearchPanel("");
   document.getElementById("closePanelBtn").onclick = () => {
     document.getElementById("sidePanel").classList.add("hidden");
-  document.getElementById("panelBody").scrollTop = 0;
-    clearSelection();
+    document.getElementById("panelBody").scrollTop = 0;
+    clearSelection(true);
   };
   document.getElementById("searchInput").addEventListener("input", (e) => {
     renderSearchResults(e.target.value);
@@ -1974,7 +1989,7 @@ async function init() {
       closeCityDropdown();
       document.getElementById("aboutModal").classList.add("hidden");
       dismissWelcome();
-      clearSelection();
+      clearSelection(true);
       document.getElementById("sidePanel").classList.add("hidden");
   document.getElementById("panelBody").scrollTop = 0;
     }
