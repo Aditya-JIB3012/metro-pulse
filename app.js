@@ -731,20 +731,17 @@ function setupMetroLayers() {
       paint: {
         "circle-radius": [
           "case",
-          ["==", ["get", "selected"], 1], 8,
           ["==", ["get", "interchange"], 1], 6.5,
           4.5,
         ],
         "circle-color": "#ffffff",
         "circle-stroke-width": [
           "case",
-          ["==", ["get", "selected"], 1], 3.5,
           ["==", ["get", "interchange"], 1], 3,
           2,
         ],
         "circle-stroke-color": [
           "case",
-          ["==", ["get", "selected"], 1], "#f97316",
           ["==", ["get", "interchange"], 1], "#111827",
           ["get", "color"],
         ],
@@ -887,6 +884,35 @@ function setupMetroLayers() {
     });
   }
 
+  if (!map.getSource("user-location")) {
+    map.addSource("user-location", {
+      type: "geojson",
+      data: buildUserLocationGeoJSON(),
+    });
+    map.addLayer({
+      id: "user-location-halo",
+      type: "circle",
+      source: "user-location",
+      paint: {
+        "circle-radius": 18,
+        "circle-color": "rgba(37, 99, 235, 0.22)",
+        "circle-stroke-width": 1.5,
+        "circle-stroke-color": "rgba(37, 99, 235, 0.45)",
+      },
+    });
+    map.addLayer({
+      id: "user-location-dot",
+      type: "circle",
+      source: "user-location",
+      paint: {
+        "circle-radius": 7.5,
+        "circle-color": "#2563eb",
+        "circle-stroke-width": 2.5,
+        "circle-stroke-color": "#ffffff",
+      },
+    });
+  }
+
   applyLayerVisibility();
   bindMapInteractions();
 }
@@ -924,7 +950,7 @@ function bindMapInteractions() {
     const hits = map.queryRenderedFeatures(e.point, {
       layers: ["metro-trains-dot", "metro-trains-arrow", "metro-stations-circle", "metro-depots-icon"],
     });
-    if (hits.length === 0 && (selectedStationId || selectedTrainId)) {
+    if (hits.length === 0 && (selectedStationId || selectedTrainId || followTrainId)) {
       clearSelection();
       document.getElementById("sidePanel").classList.add("hidden");
     }
@@ -991,6 +1017,19 @@ function renderLineFilterPills(trains) {
     };
     container.appendChild(row);
   }
+}
+
+function buildUserLocationGeoJSON() {
+  if (!userLocation) return { type: "FeatureCollection", features: [] };
+  return {
+    type: "FeatureCollection",
+    features: [
+      {
+        type: "Feature",
+        geometry: { type: "Point", coordinates: userLocation },
+      },
+    ],
+  };
 }
 
 function clearSelection() {
@@ -1106,13 +1145,12 @@ function renderSearchResults(query) {
   });
 }
 
-function openStationPanel(stationId) {
+function openStationPanel(stationId, activeTabLine = null) {
   const st = metroData.stations[stationId];
   if (!st) return;
   selectedStationId = stationId;
   selectedTrainId = null;
   followTrainId = null;
-  map.getSource("metro-stations")?.setData(buildStationsGeoJSON());
   map.flyTo({ center: [st.lon, st.lat], zoom: Math.max(map.getZoom(), 14) });
 
   document.getElementById("sidePanel").classList.remove("hidden");
@@ -1139,12 +1177,24 @@ function openStationPanel(stationId) {
   }
   upcoming.sort((a, b) => a.dep - b.dep);
 
-  const badges = st.lines
-    .map((lid) => {
-      const r = metroData.routes[lid];
-      return `<span class="line-badge" style="background:${r.color};color:${r.text_color}">${r.short_name} Line</span>`;
-    })
-    .join(" ");
+  const isInterchange = st.lines.length > 1;
+  const currentTab = isInterchange ? (activeTabLine || st.lines[0]) : "ALL";
+
+  const badges = isInterchange
+    ? st.lines
+        .map((lid) => {
+          const r = metroData.routes[lid];
+          const isActive = currentTab === lid;
+          return `<button type="button" class="line-badge ${isActive ? "active" : "inactive"}" data-tab-line="${lid}" style="background:${r.color};color:${r.text_color}">${r.short_name} Line</button>`;
+        })
+        .join("") +
+      `<button type="button" class="line-badge ${currentTab === "ALL" ? "active" : "inactive"}" data-tab-line="ALL" style="background:var(--text-primary);color:var(--bg-surface)">All</button>`
+    : st.lines
+        .map((lid) => {
+          const r = metroData.routes[lid];
+          return `<span class="line-badge" style="background:${r.color};color:${r.text_color}">${r.short_name} Line</span>`;
+        })
+        .join(" ");
 
   let walkHtml = "";
   if (userLocation) {
@@ -1162,11 +1212,13 @@ function openStationPanel(stationId) {
     });
   }
 
+  const filteredUpcoming = currentTab === "ALL" ? upcoming : upcoming.filter((u) => u.trip.r === currentTab);
+
   let depsHtml = "";
-  if (upcoming.length === 0) {
+  if (filteredUpcoming.length === 0) {
     depsHtml = `<p class="popover-note">No scheduled departures in the next 60 minutes (${svc} schedule).</p>`;
   } else {
-    depsHtml = upcoming
+    depsHtml = filteredUpcoming
       .slice(0, 14)
       .map(({ trip, dep }) => {
         const r = metroData.routes[trip.r];
@@ -1195,6 +1247,9 @@ function openStationPanel(stationId) {
     ${depsHtml}
   `;
 
+  body.querySelectorAll("[data-tab-line]").forEach((btn) => {
+    btn.onclick = () => openStationPanel(stationId, btn.dataset.tabLine);
+  });
   body.querySelectorAll("[data-trip-id]").forEach((el) => {
     el.onclick = () => openTrainPanel(el.dataset.tripId);
   });
@@ -1332,7 +1387,12 @@ function openTrainPanel(tripId) {
 
   document.getElementById("followTrainBtn").onclick = () => {
     followTrainId = followTrainId === tripId ? null : tripId;
-    openTrainPanel(tripId);
+    if (followTrainId) {
+      document.getElementById("sidePanel").classList.add("hidden");
+      tickSimulation(true);
+    } else {
+      openTrainPanel(tripId);
+    }
   };
   body.querySelectorAll("[data-station-id]").forEach((el) => {
     el.onclick = () => openStationPanel(el.dataset.stationId);
@@ -1696,10 +1756,17 @@ async function init() {
   document.getElementById("zoomInBtn").onclick = () => map.zoomIn();
   document.getElementById("zoomOutBtn").onclick = () => map.zoomOut();
   document.getElementById("locateBtn").onclick = () => {
-    navigator.geolocation?.getCurrentPosition((pos) => {
-      userLocation = [pos.coords.longitude, pos.coords.latitude];
-      map.flyTo({ center: userLocation, zoom: 14 });
-    });
+    if (!navigator.geolocation) return;
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        userLocation = [pos.coords.longitude, pos.coords.latitude];
+        map.getSource("user-location")?.setData(buildUserLocationGeoJSON());
+        map.flyTo({ center: userLocation, zoom: 14.5 });
+        if (selectedStationId) openStationPanel(selectedStationId);
+      },
+      () => {},
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
   };
 
   document.getElementById("langToggleBtn").onclick = () => {

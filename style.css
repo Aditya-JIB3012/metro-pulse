@@ -433,9 +433,59 @@ html, body {
 .line-badge {
   font-size: 11px;
   font-weight: 700;
-  padding: 2px 8px;
+  padding: 4px 10px;
   border-radius: 999px;
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  border: none;
+}
+
+button.line-badge {
+  cursor: pointer;
+  transition: opacity 0.15s ease, transform 0.1s ease, box-shadow 0.15s ease;
+}
+
+button.line-badge:hover {
+  transform: translateY(-1px);
+}
+
+button.line-badge.inactive {
+  opacity: 0.42;
+}
+
+button.line-badge.active {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+}
+
+.line-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0 10px;
+}
+
+.line-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.line-tab:hover {
+  border-color: var(--accent);
+}
+
+.line-tab.active {
+  color: #ffffff;
+  border-color: transparent;
 }
 
 .eta-row {
