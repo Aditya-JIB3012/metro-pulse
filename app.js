@@ -91,10 +91,10 @@ const I18N = {
     srcBengaluru: "ಬೆಂಗಳೂರು (ನಮ್ಮ ಮೆಟ್ರೋ):",
     srcDelhi: "ದೆಹಲಿ (DMRC):",
     srcDelhiDesc: "ಓಪನ್ ಟ್ರಾನ್ಸಿಟ್ ಡೇಟಾ ದೆಹಲಿ / DMRC GTFS",
-    srcKochiMumbai: "ಕೊಚ್ಚಿ (KMRL) & ಮುಂಬೈ (MMOPL/MMMOCL/MMRCL):",
+    srcKochiMumbai: "ಚೆನ್ನೈ, ಹೈದರಾಬಾದ್, ಜೈಪುರ, ಕೊಚ್ಚಿ, ಕೋಲ್ಕತ್ತಾ & ಮುಂಬೈ:",
     srcBasemap: "ಮೂಲ ನಕ್ಷೆ:",
     welcomeTitle: "MetroPulse ಗೆ ಸ್ವಾಗತ",
-    welcomeSubtitle: "ಬೆಂಗಳೂರು · ದೆಹಲಿ · ಕೊಚ್ಚಿ · ಮುಂಬೈ",
+    welcomeSubtitle: "ಬೆಂಗಳೂರು · ಚೆನ್ನೈ · ದೆಹಲಿ · ಹೈದರಾಬಾದ್ · ಜೈಪುರ · ಕೊಚ್ಚಿ · ಕೋಲ್ಕತ್ತಾ · ಮುಂಬೈ",
     welcomeIntro: "ಅಧಿಕೃತ GTFS ವೇಳಾಪಟ್ಟಿಯ ಆಧಾರದ ಮೇಲೆ ರೈಲುಗಳ ಸಂಚಾರ, ನಿಲ್ದಾಣದ ನಿರ್ಗಮನ ಸಮಯ ಮತ್ತು ಡಿಪೋಗಳ ಸ್ಥಳಗಳನ್ನು ನಕ್ಷೆಯಲ್ಲಿ ನೋಡಿ.",
     wFeat1Title: "ಚಲಿಸುವ ರೈಲುಗಳು ಮತ್ತು ದಿಕ್ಕಿನ ಬಾಣಗಳು",
     wFeat1Desc: "ಬಣ್ಣದ ಗುರುತುಗಳು ಮತ್ತು ಬಾಣಗಳು ರೈಲುಗಳು ಈಗ ಎಲ್ಲಿವೆ ಎಂಬುದನ್ನು ತೋರಿಸುತ್ತವೆ. ನಿಲುಗಡೆಗಳನ್ನು ನೋಡಲು ಯಾವುದೇ ರೈಲನ್ನು ಕ್ಲಿಕ್ ಮಾಡಿ.",
@@ -142,10 +142,10 @@ const I18N = {
     srcBengaluru: "बेंगलुरु (नम्मा मेट्रो):",
     srcDelhi: "दिल्ली (DMRC):",
     srcDelhiDesc: "ओपन ट्रांज़िट डेटा दिल्ली / DMRC GTFS",
-    srcKochiMumbai: "कोच्चि (KMRL) और मुंबई (MMOPL/MMMOCL/MMRCL):",
+    srcKochiMumbai: "चेन्नई, हैदराबाद, जयपुर, कोच्चि, कोलकाता और मुंबई:",
     srcBasemap: "बेस मैप:",
     welcomeTitle: "MetroPulse में आपका स्वागत है",
-    welcomeSubtitle: "बेंगलुरु · दिल्ली · कोच्चि · मुंबई",
+    welcomeSubtitle: "बेंगलुरु · चेन्नई · दिल्ली · हैदराबाद · जयपुर · कोच्चि · कोलकाता · मुंबई",
     welcomeIntro: "आधिकारिक GTFS समय-सारिणी के आधार पर ट्रेनों की रीयल-टाइम स्थिति, स्टेशन काउंटडाउन और डिपो की जानकारी इंटरैक्टिव मैप पर देखें।",
     wFeat1Title: "चलती ट्रेनें और दिशा तीर",
     wFeat1Desc: "तीर वाले रंगीन मार्कर दिखाते हैं कि ट्रेनें अभी कहाँ और किस दिशा में जा रही हैं। स्टॉप देखने के लिए किसी भी ट्रेन पर क्लिक करें।",
@@ -193,10 +193,10 @@ const I18N = {
     srcBengaluru: "ബെംഗളൂരു (നമ്മ മെട്രോ):",
     srcDelhi: "ഡൽഹി (DMRC):",
     srcDelhiDesc: "ഓപ്പൺ ട്രാൻസിറ്റ് ഡാറ്റ ഡൽഹി / DMRC GTFS",
-    srcKochiMumbai: "കൊച്ചി (KMRL) & മുംബൈ (MMOPL/MMMOCL/MMRCL):",
+    srcKochiMumbai: "ചെന്നൈ, ഹൈദരാബാദ്, ജയ്പൂർ, കൊച്ചി, കൊൽക്കത്ത & മുംബൈ:",
     srcBasemap: "അടിസ്ഥാന മാപ്പ്:",
     welcomeTitle: "MetroPulse-ലേക്ക് സ്വാഗതം",
-    welcomeSubtitle: "ബെംഗളൂരു · ഡൽഹി · കൊച്ചി · മുംബൈ",
+    welcomeSubtitle: "ബെംഗളൂരു · ചെന്നൈ · ഡൽഹി · ഹൈദരാബാദ് · ജയ്പൂർ · കൊച്ചി · കൊൽക്കത്ത · മുംബൈ",
     welcomeIntro: "ഔദ്യോഗിക GTFS സമയക്രമം അടിസ്ഥാനമാക്കി ട്രെയിനുകളുടെ നീക്കം, സ്റ്റേഷൻ സമയങ്ങൾ, ഡിപ്പോകൾ എന്നിവ മാപ്പിൽ തത്സമയം കാണുക.",
     wFeat1Title: "നീങ്ങുന്ന ട്രെയിനുകളും ദിശാസൂചിയും",
     wFeat1Desc: "അടയാളങ്ങളിലെ അമ്പടയാളങ്ങൾ ട്രെയിനുകൾ ഇപ്പോൾ എവിടെയാണെന്നും ഏത് ദിശയിലേക്കാണെന്നും കാണിക്കുന്നു. സ്റ്റോപ്പുകൾ കാണാൻ ട്രെയിനിൽ ക്ലിക്ക് ചെയ്യുക.",
@@ -244,10 +244,10 @@ const I18N = {
     srcBengaluru: "बेंगळुरू (नम्मा मेट्रो):",
     srcDelhi: "दिल्ली (DMRC):",
     srcDelhiDesc: "ओपन ट्रान्झिट डेटा दिल्ली / DMRC GTFS",
-    srcKochiMumbai: "कोची (KMRL) आणि मुंबई (MMOPL/MMMOCL/MMRCL):",
+    srcKochiMumbai: "चेन्नई, हैदराबाद, जयपूर, कोची, कोलकाता आणि मुंबई:",
     srcBasemap: "बेस मॅप:",
     welcomeTitle: "MetroPulse मध्ये स्वागत आहे",
-    welcomeSubtitle: "बेंगळुरू · दिल्ली · कोची · मुंबई",
+    welcomeSubtitle: "बेंगळुरू · चेन्नई · दिल्ली · हैदराबाद · जयपूर · कोची · कोलकाता · मुंबई",
     welcomeIntro: "अधिकृत GTFS वेळापत्रकानुसार गाड्यांची हालचाल, स्थानकांवरील वेळा आणि डेपोची माहिती नकाशावर पहा.",
     wFeat1Title: "धावणाऱ्या गाड्या आणि दिशा बाण",
     wFeat1Desc: "बाण असलेले रंगीत आयकॉन गाड्या सध्या कुठे व कोणत्या दिशेने जात आहेत ते दाखवतात. थांबे पाहण्यासाठी कोणत्याही गाडीवर क्लिक करा.",
@@ -276,6 +276,7 @@ const I18N = {
     cityKolkata: "கொல்கத்தா",
     cityMumbai: "மும்பை",
     simTitle: "அட்டவணை உருவகப்படுத்துதல்",
+    simNote: "அதிகாரப்பூர்வ GTFS நேர அட்டவணையிலிருந்து ரயில் நிலைகள் கணக்கிடப்படுகின்றன (பொது நேரடி GPS தரவு இல்லை).",
     serviceDay: "சேவை நாள்",
     speed: "வேகம்",
     timeOfDay: "நேரம்",
@@ -288,6 +289,26 @@ const I18N = {
     layerStations: "நிலையங்கள்",
     layerLabels: "நிலையப் பெயர்கள்",
     layerDepots: "டிப்போக்கள்",
+    aboutTitle: "MetroPulse பற்றி",
+    aboutIntro: "<strong>அட்டவணை அடிப்படையிலான டிராக்கர்:</strong> இந்திய மெட்ரோ நிறுவனங்கள் பொது நேரடி ரயில் GPS தரவை வெளியிடுவதில்லை. இங்கு காட்டப்படும் ரயில் நிலைகள், வேகம் மற்றும் நேரங்கள் அதிகாரப்பூர்வ GTFS அட்டவணையிலிருந்து கணக்கிடப்படுகின்றன.",
+    dataSourcesHeading: "தரவு ஆதாரங்கள்",
+    srcBengaluru: "பெங்களூரு (நம்ம மெட்ரோ):",
+    srcDelhi: "டெல்லி (DMRC):",
+    srcDelhiDesc: "ஓபன் டிரான்சிட் டேட்டா டெல்லி / DMRC GTFS",
+    srcKochiMumbai: "சென்னை, ஹைதராபாத், ஜெய்ப்பூர், கொச்சி, கொல்கத்தா & மும்பை:",
+    srcBasemap: "அடிப்படை வரைபடம்:",
+    welcomeTitle: "MetroPulse-க்கு வரவேற்கிறோம்",
+    welcomeSubtitle: "பெங்களூரு · சென்னை · டெல்லி · ஹைதராபாத் · ஜெய்ப்பூர் · கொச்சி · கொல்கத்தா · மும்பை",
+    welcomeIntro: "அதிகாரப்பூர்வ GTFS நேர அட்டவணையின் அடிப்படையில் ரயில்களின் இயக்கம், நிலைய நேரங்கள் மற்றும் டிப்போக்களை வரைபடத்தில் காணுங்கள்.",
+    wFeat1Title: "இயங்கும் ரயில்கள் & திசை அம்புகள்",
+    wFeat1Desc: "அம்புக்குறிகளுடன் கூடிய வண்ணக் குறியீடுகள் ரயில்கள் இப்போது எங்கே உள்ளன என்பதைக் காட்டுகின்றன. நிறுத்தங்களைக் காண ரயிலை கிளிக் செய்யவும்.",
+    wFeat2Title: "நிலையங்கள், நேரங்கள் & டிப்போக்கள்",
+    wFeat2Desc: "அடுத்த 60 நிமிட ரயில் நேரங்களைக் காண நிலையத்தை கிளிக் செய்யவும். சதுர D குறியீடுகள் மெட்ரோ டிப்போக்களைக் காட்டுகின்றன.",
+    wFeat3Title: "நேரம் & வேகக் கட்டுப்பாடு",
+    wFeat3Desc: "நாளின் எந்த நேரத்தையும் காண அல்லது 10× / 60× வேகத்தில் ரயில்களைப் பார்க்க மேலே ⏱ 1× என்பதைத் தட்டவும்.",
+    wFeat4Title: "நகரங்கள், வடிகட்டிகள் & மொழிகள்",
+    wFeat4Desc: "மேல் இடதுபுறத்தில் நகரத்தை மாற்றவும், Lines-இல் வழித்தடங்களைத் தேர்ந்தெடுக்கவும், அல்லது தமிழ் & டார்க் மோடைப் பயன்படுத்தவும்.",
+    welcomeCta: "வரைபடத்தைப் பார்",
   },
   te: {
     search: "శోధించండి",
@@ -306,6 +327,7 @@ const I18N = {
     cityKolkata: "కోల్‌కతా",
     cityMumbai: "ముంబై",
     simTitle: "షెడ్యూల్ సిమ్యులేషన్",
+    simNote: "అధికారిక GTFS టైమ్‌టేబుల్ ఆధారంగా రైళ్ల స్థానాలు అంచనా వేయబడ్డాయి (ప్రత్యక్ష GPS ఫీడ్ అందుబాటులో లేదు).",
     serviceDay: "సేవా దినం",
     speed: "వేగం",
     timeOfDay: "సమయం",
@@ -318,6 +340,26 @@ const I18N = {
     layerStations: "స్టేషన్లు",
     layerLabels: "స్టేషన్ పేర్లు",
     layerDepots: "డిపోలు",
+    aboutTitle: "MetroPulse గురించి",
+    aboutIntro: "<strong>షెడ్యూల్ ఆధారిత ట్రాకర్:</strong> భారతీయ మెట్రో నెట్‌వర్క్‌లు పబ్లిక్ లైవ్ రైలు GPS డేటాను అందించవు. ఇక్కడ చూపే రైళ్ల స్థానాలు, వేగం మరియు సమయాలు అధికారిక GTFS టైమ్‌టేబుల్ నుండి లెక్కించబడతాయి.",
+    dataSourcesHeading: "డేటా వనరులు",
+    srcBengaluru: "బెంగళూరు (నమ్మ మెట్రో):",
+    srcDelhi: "ఢిల్లీ (DMRC):",
+    srcDelhiDesc: "ఓపెన్ ట్రాన్సిట్ డేటా ఢిల్లీ / DMRC GTFS",
+    srcKochiMumbai: "చెన్నై, హైదరాబాద్, జైపూర్, కొచ్చి, కోల్‌కతా & ముంబై:",
+    srcBasemap: "బేస్ మ్యాప్:",
+    welcomeTitle: "MetroPulse కు స్వాగతం",
+    welcomeSubtitle: "బెంగళూరు · చెన్నై · ఢిల్లీ · హైదరాబాద్ · జైపూర్ · కొచ్చి · కోల్‌కతా · ముంబై",
+    welcomeIntro: "అధికారిక GTFS సమయపట్టిక ఆధారంగా రైళ్ల కదలికలు, స్టేషన్ సమయాలు మరియు డిపో స్థానాలను మ్యాప్‌లో చూడండి.",
+    wFeat1Title: "కదులుతున్న రైళ్లు & దిశ బాణాలు",
+    wFeat1Desc: "బాణాలతో కూడిన రంగు గుర్తులు రైళ్లు ప్రస్తుతం ఎక్కడ ఉన్నాయో చూపుతాయి. స్టాప్‌లను చూడటానికి ఏదైనా రైలుపై క్లిక్ చేయండి.",
+    wFeat2Title: "స్టేషన్లు, సమయాలు & డిపోలు",
+    wFeat2Desc: "తదుపరి 60 నిమిషాల రైళ్ల కోసం స్టేషన్‌పై క్లిక్ చేయండి. చతురస్రపు D గుర్తులు మెట్రో డిపోలను చూపుతాయి.",
+    wFeat3Title: "సమయం & వేగ నియంత్రణ",
+    wFeat3Desc: "రోజులో ఏ సమయాన్నైనా చూడటానికి లేదా 10× / 60× వేగంతో రైళ్లను చూడటానికి పైన ⏱ 1× పై నొక్కండి.",
+    wFeat4Title: "నగరాలు, ఫిల్టర్లు & భాషలు",
+    wFeat4Desc: "పైన ఎడమవైపు నగరాన్ని మార్చండి, Lines లో రూట్లను ఫిల్టర్ చేయండి లేదా తెలుగు & డార్క్ మోడ్ ఉపయోగించండి.",
+    welcomeCta: "మ్యాప్ చూడండి",
   },
   bn: {
     search: "খুঁজুন",
@@ -336,6 +378,7 @@ const I18N = {
     cityKolkata: "কলকাতা",
     cityMumbai: "মুম্বাই",
     simTitle: "সময়সূচী সিমুলেশন",
+    simNote: "অফিসিয়াল GTFS সময়সূচী থেকে ট্রেনের অবস্থান হিসাব করা হয়েছে (কোনো পাবলিক লাইভ GPS ফিড নেই)।",
     serviceDay: "পরিষেবা দিন",
     speed: "গতি",
     timeOfDay: "সময়",
@@ -348,6 +391,26 @@ const I18N = {
     layerStations: "স্টেশন",
     layerLabels: "স্টেশনের নাম",
     layerDepots: "ডিপো",
+    aboutTitle: "MetroPulse সম্পর্কে",
+    aboutIntro: "<strong>সময়সূচী-ভিত্তিক ট্র্যাকার:</strong> ভারতীয় মেট্রো নেটওয়ার্কগুলো পাবলিক লাইভ ট্রেন GPS তথ্য প্রকাশ করে না। এখানে ট্রেনের অবস্থান, গতি এবং সময় অফিসিয়াল GTFS সময়সূচী থেকে গণনা করা হয়।",
+    dataSourcesHeading: "তথ্যের উৎস",
+    srcBengaluru: "বেঙ্গালুরু (নাম্মা মেট্রো):",
+    srcDelhi: "দিল্লি (DMRC):",
+    srcDelhiDesc: "ওপেন ট্রানজিট ডেটা দিল্লি / DMRC GTFS",
+    srcKochiMumbai: "চেন্নাই, হায়দরাবাদ, জয়পুর, কোচি, কলকাতা ও মুম্বাই:",
+    srcBasemap: "বেস ম্যাপ:",
+    welcomeTitle: "MetroPulse-এ স্বাগতম",
+    welcomeSubtitle: "বেঙ্গালুরু · চেন্নাই · দিল্লি · হায়দরাবাদ · জয়পুর · কোচি · কলকাতা · মুম্বাই",
+    welcomeIntro: "অফিসিয়াল GTFS সময়সূচী অনুযায়ী ট্রেনের চলাচল, স্টেশনের সময় এবং ডিপোর অবস্থান মানচিত্রে দেখুন।",
+    wFeat1Title: "চলমান ট্রেন ও দিকনির্দেশক তীর",
+    wFeat1Desc: "তীরসহ রঙিন চিহ্নগুলো দেখায় ট্রেন এখন কোথায় ও কোন দিকে যাচ্ছে। স্টপেজ দেখতে যেকোনো ট্রেনে ক্লিক করুন।",
+    wFeat2Title: "স্টেশন, সময়সূচী ও ডিপো",
+    wFeat2Desc: "পরবর্তী ৬০ মিনিটের ট্রেন দেখতে স্টেশনে ক্লিক করুন। বর্গাকার D চিহ্ন মেট্রো ডিপো নির্দেশ করে।",
+    wFeat3Title: "সময় ও গতি নিয়ন্ত্রণ",
+    wFeat3Desc: "দিনের যেকোনো সময় দেখতে বা 10× / 60× গতিতে ট্রেন দেখতে উপরে ⏱ 1×-এ ট্যাপ করুন।",
+    wFeat4Title: "শহর, ফিল্টার ও ভাষা",
+    wFeat4Desc: "উপরে বাম দিকে শহর পরিবর্তন করুন, Lines থেকে রুট ফিল্টার করুন, অথবা বাংলা ও ডার্ক মোড ব্যবহার করুন।",
+    welcomeCta: "মানচিত্র দেখুন",
   },
 };
 
@@ -503,6 +566,7 @@ const CITIES = {
 const cityCache = {};
 const urlCity = new URLSearchParams(window.location.search).get("city");
 let currentCityId = CITIES[urlCity] ? urlCity : "bengaluru";
+let userManuallySelectedCity = Boolean(CITIES[urlCity]);
 let metroData = null;
 let map = null;
 let lang = "en";
@@ -708,6 +772,16 @@ function buildLinesGeoJSON() {
 }
 
 const SPRITE_LOCAL_CITIES = new Set(["kochi", "hyderabad", "chennai", "kolkata"]);
+
+function getTripHeadsign(trip) {
+  if (!trip) return "";
+  if (lang !== "en" && trip.st && trip.st.length) {
+    const termId = trip.st[trip.st.length - 1][0];
+    const termSt = metroData.stations[termId];
+    if (termSt && termSt.name_local) return termSt.name_local;
+  }
+  return trip.h;
+}
 
 function getStationName(st, forMapCanvas = false) {
   if (!st) return "";
@@ -1139,6 +1213,7 @@ function bindMapInteractions() {
     if (hits.length === 0 && (selectedStationId || selectedTrainId || followTrainId)) {
       clearSelection();
       document.getElementById("sidePanel").classList.add("hidden");
+  document.getElementById("panelBody").scrollTop = 0;
     }
   });
 
@@ -1236,6 +1311,7 @@ function openSearchPanel(initialQuery = "") {
   document.getElementById("searchBoxWrap").classList.remove("hidden");
   document.getElementById("panelTitle").textContent = city.name;
   document.getElementById("panelSubtitle").textContent = `${Object.keys(metroData.stations).length} stations · ${Object.keys(metroData.routes).length} lines`;
+  document.getElementById("panelBody").scrollTop = 0;
   const input = document.getElementById("searchInput");
   input.value = initialQuery;
   renderSearchResults(initialQuery);
@@ -1413,7 +1489,7 @@ function openStationPanel(stationId, activeTabLine = null) {
           <div class="eta-row" style="cursor:pointer" data-trip-id="${trip.id}">
             <div>
               <span class="line-dot" style="display:inline-block;background:${r.color};margin-right:6px"></span>
-              <strong>→ ${trip.h}</strong>
+              <strong>→ ${getTripHeadsign(trip)}</strong>
             </div>
             <div>
               <span class="eta-time">${waitMin === 0 ? "Now" : `${waitMin} min`}</span>
@@ -1432,6 +1508,7 @@ function openStationPanel(stationId, activeTabLine = null) {
     <div class="section-label">Next Scheduled Departures (60 min)</div>
     ${depsHtml}
   `;
+  body.scrollTop = 0;
 
   body.querySelectorAll("[data-tab-line]").forEach((btn) => {
     btn.onclick = () => openStationPanel(stationId, btn.dataset.tabLine);
@@ -1462,7 +1539,7 @@ function openLinePanel(routeId) {
         return `
           <div class="list-item" data-station-id="${sid}">
             <div class="list-item-top">
-              <span>${idx + 1}. ${st?.name || sid}</span>
+              <span>${idx + 1}. ${getStationName(st) || sid}</span>
               ${st?.lines.length > 1 ? `<span class="line-count">Interchange</span>` : ""}
             </div>
           </div>
@@ -1477,6 +1554,7 @@ function openLinePanel(routeId) {
     <div class="section-label">Stations (${sampleTrip?.st.length || 0})</div>
     ${stopsHtml}
   `;
+  body.scrollTop = 0;
   body.querySelectorAll("[data-station-id]").forEach((el) => {
     el.onclick = () => openStationPanel(el.dataset.stationId);
   });
@@ -1514,12 +1592,13 @@ function openDepotPanel(depotId) {
       <div class="section-label">Nearest Station</div>
       <div class="list-item" data-station-id="${nearest.id}">
         <div class="list-item-top">
-          <span>${nearest.name}</span>
+          <span>${getStationName(nearest)}</span>
           <span class="eta-clock">${bestKm.toFixed(2)} km</span>
         </div>
       </div>
     ` : ""}
   `;
+  body.scrollTop = 0;
   body.querySelectorAll("[data-station-id]").forEach((el) => {
     el.onclick = () => openStationPanel(el.dataset.stationId);
   });
@@ -1543,7 +1622,7 @@ function openTrainPanel(tripId) {
 
   document.getElementById("sidePanel").classList.remove("hidden");
   document.getElementById("searchBoxWrap").classList.add("hidden");
-  document.getElementById("panelTitle").textContent = `${r.short_name} Line → ${trip.h}`;
+  document.getElementById("panelTitle").textContent = `${r.short_name} Line → ${getTripHeadsign(trip)}`;
   document.getElementById("panelSubtitle").textContent = match
     ? `${match.status} · ~${match.speedKmh} km/h (scheduled)`
     : `Scheduled trip ${trip.id}`;
@@ -1555,7 +1634,7 @@ function openTrainPanel(tripId) {
       const passed = arr < evalSec;
       return `
         <div class="eta-row" style="opacity:${passed ? 0.5 : 1};cursor:pointer" data-station-id="${sid}">
-          <span>${st?.name || sid}</span>
+          <span>${getStationName(st) || sid}</span>
           <span class="eta-time">${formatHHMM(arr)}</span>
         </div>
       `;
@@ -1570,11 +1649,13 @@ function openTrainPanel(tripId) {
     <div class="section-label">Scheduled Stops</div>
     ${stopsHtml}
   `;
+  body.scrollTop = 0;
 
   document.getElementById("followTrainBtn").onclick = () => {
     followTrainId = followTrainId === tripId ? null : tripId;
     if (followTrainId) {
       document.getElementById("sidePanel").classList.add("hidden");
+  document.getElementById("panelBody").scrollTop = 0;
       tickSimulation(true);
     } else {
       openTrainPanel(tripId);
@@ -1682,6 +1763,7 @@ function updateI18n() {
     applyBasemapLanguage();
   }
   if (selectedStationId) openStationPanel(selectedStationId);
+  else if (selectedTrainId) openTrainPanel(selectedTrainId);
   else if (!document.getElementById("sidePanel").classList.contains("hidden") && !document.getElementById("searchBoxWrap").classList.contains("hidden")) {
     renderSearchResults(document.getElementById("searchInput").value);
   }
@@ -1748,8 +1830,9 @@ function closeCityDropdown() {
   if (btn) btn.setAttribute("aria-expanded", "false");
 }
 
-async function switchCity(cityId) {
+async function switchCity(cityId, { isAutoDetect = false } = {}) {
   if (!CITIES[cityId]) return;
+  if (!isAutoDetect) userManuallySelectedCity = true;
   currentCityId = cityId;
   updateCityDropdownUI();
   closeCityDropdown();
@@ -1762,6 +1845,7 @@ async function switchCity(cityId) {
   selectedStationId = null;
   followTrainId = null;
   document.getElementById("sidePanel").classList.add("hidden");
+  document.getElementById("panelBody").scrollTop = 0;
 
   metroData = await loadCityData(cityId);
   activeLines = new Set(Object.keys(metroData.routes));
@@ -1813,6 +1897,7 @@ async function init() {
     applyBasemapLanguage();
     tickSimulation(true);
     setInterval(() => tickSimulation(false), 1000);
+    detectNearestCity();
   });
 
   map.on("styledata", () => {
@@ -1827,6 +1912,7 @@ async function init() {
   document.getElementById("searchToggleBtn").onclick = () => openSearchPanel("");
   document.getElementById("closePanelBtn").onclick = () => {
     document.getElementById("sidePanel").classList.add("hidden");
+  document.getElementById("panelBody").scrollTop = 0;
     clearSelection();
   };
   document.getElementById("searchInput").addEventListener("input", (e) => {
@@ -1890,6 +1976,7 @@ async function init() {
       dismissWelcome();
       clearSelection();
       document.getElementById("sidePanel").classList.add("hidden");
+  document.getElementById("panelBody").scrollTop = 0;
     }
   });
 
@@ -1987,6 +2074,7 @@ async function init() {
         map.getSource("user-location")?.setData(buildUserLocationGeoJSON());
         map.flyTo({ center: userLocation, zoom: 14.5 });
         if (selectedStationId) openStationPanel(selectedStationId);
+  else if (selectedTrainId) openTrainPanel(selectedTrainId);
       },
       () => {},
       { enableHighAccuracy: true, timeout: 10000 }
@@ -2004,6 +2092,33 @@ async function init() {
   document.getElementById("closeAboutBtn").onclick = () => {
     document.getElementById("aboutModal").classList.add("hidden");
   };
+}
+
+function detectNearestCity() {
+  if (userManuallySelectedCity || !navigator.geolocation) return;
+  navigator.geolocation.getCurrentPosition(
+    (pos) => {
+      if (userManuallySelectedCity) return;
+      const lon = pos.coords.longitude;
+      const lat = pos.coords.latitude;
+      userLocation = [lon, lat];
+      map?.getSource("user-location")?.setData(buildUserLocationGeoJSON());
+      let bestId = null;
+      let bestKm = Infinity;
+      for (const city of Object.values(CITIES)) {
+        const km = haversineKm(lon, lat, city.center[0], city.center[1]);
+        if (km < bestKm) {
+          bestKm = km;
+          bestId = city.id;
+        }
+      }
+      if (bestId && bestKm <= 1500 && bestId !== currentCityId) {
+        switchCity(bestId, { isAutoDetect: true });
+      }
+    },
+    () => {},
+    { enableHighAccuracy: false, timeout: 5000, maximumAge: 300000 }
+  );
 }
 
 init();
