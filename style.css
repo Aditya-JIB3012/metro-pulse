@@ -910,14 +910,14 @@ body.dark .maplibregl-ctrl-attrib a {
 }
 
 @media (max-width: 768px) {
-  /* Row 1: City dropdown & Search */
+  /* Row 1: City dropdown (left) & Theme/Lang/Help/Sources (right) */
   .top-left {
     top: calc(10px + env(safe-area-inset-top));
     left: 10px;
-    right: 10px;
+    right: auto;
     flex-direction: row;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
     pointer-events: none;
   }
 
@@ -927,49 +927,54 @@ body.dark .maplibregl-ctrl-attrib a {
 
   .city-dropdown-btn {
     height: 34px;
-    padding: 0 12px;
+    padding: 0 11px;
     font-size: 12px;
-  }
-
-  /* Row 2: Search on left, Theme/Lang/Sources on right */
-  #searchToggleBtn {
-    height: 34px;
-    padding: 0 12px;
-    font-size: 12px;
+    gap: 5px;
   }
 
   .top-right {
-    top: calc(54px + env(safe-area-inset-top));
+    top: calc(10px + env(safe-area-inset-top));
     right: 10px;
-    gap: 6px;
+    gap: 4px;
   }
 
   .top-right .circle-btn {
-    width: 34px;
+    width: 32px;
     height: 34px;
-    font-size: 15px;
+    border-radius: 999px;
+    font-size: 14px;
   }
 
   .top-right .pill-btn {
     height: 34px;
-    padding: 0 10px;
-    font-size: 12px;
+    padding: 0 9px;
+    font-size: 11.5px;
   }
 
-  /* Row 3: Compact status pill */
-  .top-center {
-    top: calc(96px + env(safe-area-inset-top));
+  /* Row 2: Search (left) & Status + Speed (right) */
+  #searchToggleBtn {
+    position: fixed;
+    top: calc(50px + env(safe-area-inset-top));
     left: 10px;
+    height: 32px;
+    padding: 0 11px;
+    font-size: 12px;
+    gap: 5px;
+  }
+
+  .top-center {
+    top: calc(50px + env(safe-area-inset-top));
+    left: auto;
     right: 10px;
     transform: none;
-    justify-content: center;
-    gap: 6px;
+    justify-content: flex-end;
+    gap: 5px;
   }
 
   .status-pill {
     height: 32px;
     padding: 0 10px;
-    font-size: 12px;
+    font-size: 11.5px;
     gap: 5px;
   }
 
@@ -979,8 +984,8 @@ body.dark .maplibregl-ctrl-attrib a {
 
   .compact-btn {
     height: 32px;
-    padding: 0 10px;
-    font-size: 12px;
+    padding: 0 9px;
+    font-size: 11.5px;
   }
 
   /* Bottom controls: clear of attribution & iOS home bar; hide +/- zoom on touch */

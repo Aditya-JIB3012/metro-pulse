@@ -1983,6 +1983,7 @@ async function init() {
   function dismissWelcome() {
     document.getElementById("welcomeModal").classList.add("hidden");
     try { localStorage.setItem("metro_welcome_seen", "1"); } catch (_) {}
+    detectNearestCity();
   }
 
   document.getElementById("helpBtn").onclick = () => {
