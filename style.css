@@ -88,56 +88,119 @@ html, body {
   position: absolute;
   top: 14px;
   left: 14px;
-  z-index: 10;
+  z-index: 25;
   display: flex;
   align-items: center;
   gap: 8px;
 }
 
-.city-switcher {
+.city-dropdown {
+  position: relative;
+}
+
+.city-dropdown-btn {
   height: 38px;
-  padding: 3px;
+  padding: 0 14px;
   border-radius: 999px;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #009933;
+  color: #ffffff;
+  transition: transform 0.1s ease, filter 0.15s ease, background 0.18s ease, color 0.18s ease;
+}
+
+.city-dropdown-btn:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.05);
+}
+
+.city-dropdown-btn[data-city="bengaluru"] { background: #009933; color: #ffffff; }
+.city-dropdown-btn[data-city="chennai"] { background: #0EA5E9; color: #ffffff; }
+.city-dropdown-btn[data-city="delhi"] { background: #EE1C25; color: #ffffff; }
+.city-dropdown-btn[data-city="hyderabad"] { background: #EA580C; color: #ffffff; }
+.city-dropdown-btn[data-city="jaipur"] { background: #DB2777; color: #ffffff; }
+.city-dropdown-btn[data-city="kochi"] { background: #FFDF00; color: #111827; }
+.city-dropdown-btn[data-city="kolkata"] { background: #7C3AED; color: #ffffff; }
+.city-dropdown-btn[data-city="mumbai"] { background: #1E3A8A; color: #ffffff; }
+
+.city-chevron {
+  transition: transform 0.18s ease;
+  flex-shrink: 0;
+}
+
+.city-dropdown-btn[aria-expanded="true"] .city-chevron {
+  transform: rotate(180deg);
+}
+
+.city-dropdown-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  min-width: 196px;
+  padding: 6px;
+  border-radius: 14px;
   background: var(--bg-glass);
   border: 1px solid var(--border);
   box-shadow: var(--shadow);
-  backdrop-filter: blur(10px);
-  display: inline-flex;
-  align-items: center;
+  backdrop-filter: blur(12px);
+  display: flex;
+  flex-direction: column;
   gap: 2px;
+  z-index: 30;
 }
 
-.city-btn {
-  height: 30px;
-  padding: 0 11px;
-  border-radius: 999px;
+.city-option {
+  width: 100%;
+  padding: 8px 10px;
   border: none;
+  border-radius: 9px;
   background: transparent;
-  color: var(--text-secondary);
-  font-size: 12px;
+  color: var(--text-primary);
+  font-size: 13px;
   font-weight: 600;
   cursor: pointer;
-  transition: background 0.15s ease, color 0.15s ease;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  text-align: left;
+  transition: background 0.12s ease;
 }
 
-.city-btn.active[data-city="bengaluru"] {
-  background: #009933;
-  color: #ffffff;
+.city-option:hover {
+  background: var(--bg-subtle);
 }
 
-.city-btn.active[data-city="delhi"] {
-  background: #EE1C25;
-  color: #ffffff;
+.city-option.active {
+  background: var(--bg-subtle);
+  font-weight: 700;
 }
 
-.city-btn.active[data-city="kochi"] {
-  background: #FFDF00;
-  color: #111827;
+.city-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  border: 1px solid rgba(0, 0, 0, 0.12);
 }
 
-.city-btn.active[data-city="mumbai"] {
-  background: #0072BC;
-  color: #ffffff;
+.city-option-name {
+  flex: 1;
+}
+
+.city-check {
+  font-size: 12px;
+  opacity: 0;
+  color: var(--text-primary);
+}
+
+.city-option.active .city-check {
+  opacity: 1;
 }
 
 .top-center {
@@ -847,13 +910,13 @@ body.dark .maplibregl-ctrl-attrib a {
 }
 
 @media (max-width: 768px) {
-  /* Row 1: Full-width 4-city switcher */
+  /* Row 1: City dropdown & Search */
   .top-left {
     top: calc(10px + env(safe-area-inset-top));
     left: 10px;
     right: 10px;
-    flex-direction: column;
-    align-items: flex-start;
+    flex-direction: row;
+    align-items: center;
     gap: 8px;
     pointer-events: none;
   }
@@ -862,19 +925,10 @@ body.dark .maplibregl-ctrl-attrib a {
     pointer-events: auto;
   }
 
-  .city-switcher {
-    width: 100%;
-    height: 36px;
-    justify-content: space-between;
-  }
-
-  .city-btn {
-    flex: 1;
-    height: 28px;
-    padding: 0 6px;
+  .city-dropdown-btn {
+    height: 34px;
+    padding: 0 12px;
     font-size: 12px;
-    text-align: center;
-    white-space: nowrap;
   }
 
   /* Row 2: Search on left, Theme/Lang/Sources on right */

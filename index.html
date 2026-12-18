@@ -3,20 +3,64 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>MetroPulse | Bengaluru, Delhi, Kochi & Mumbai</title>
+  <title>MetroPulse | Indian Metro Live-Scheduled Map</title>
   <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
-  <link rel="stylesheet" href="style.css?v=2" />
+  <link rel="stylesheet" href="style.css?v=3" />
 </head>
 <body>
   <div id="map"></div>
 
-  <!-- Top Left: City Switcher & Search Trigger -->
+  <!-- Top Left: City Dropdown & Search Trigger -->
   <div class="top-left">
-    <div class="city-switcher" id="citySwitcher" role="group" aria-label="Select city metro">
-      <button class="city-btn active" data-city="bengaluru" data-i18n="cityBengaluru">Bengaluru</button>
-      <button class="city-btn" data-city="delhi" data-i18n="cityDelhi">Delhi</button>
-      <button class="city-btn" data-city="kochi" data-i18n="cityKochi">Kochi</button>
-      <button class="city-btn" data-city="mumbai" data-i18n="cityMumbai">Mumbai</button>
+    <div class="city-dropdown" id="cityDropdown">
+      <button id="cityDropdownBtn" class="city-dropdown-btn" type="button" data-city="bengaluru" aria-haspopup="listbox" aria-expanded="false">
+        <span id="cityDropdownLabel" data-i18n="cityBengaluru">Bengaluru</span>
+        <svg class="city-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="6 9 12 15 18 9"></polyline>
+        </svg>
+      </button>
+      <div id="cityDropdownMenu" class="city-dropdown-menu hidden" role="listbox" aria-label="Select city metro">
+        <button class="city-option active" type="button" role="option" aria-selected="true" data-city="bengaluru">
+          <span class="city-dot" style="background:#009933"></span>
+          <span class="city-option-name" data-i18n="cityBengaluru">Bengaluru</span>
+          <span class="city-check">✓</span>
+        </button>
+        <button class="city-option" type="button" role="option" aria-selected="false" data-city="chennai">
+          <span class="city-dot" style="background:#0EA5E9"></span>
+          <span class="city-option-name" data-i18n="cityChennai">Chennai</span>
+          <span class="city-check">✓</span>
+        </button>
+        <button class="city-option" type="button" role="option" aria-selected="false" data-city="delhi">
+          <span class="city-dot" style="background:#EE1C25"></span>
+          <span class="city-option-name" data-i18n="cityDelhi">Delhi</span>
+          <span class="city-check">✓</span>
+        </button>
+        <button class="city-option" type="button" role="option" aria-selected="false" data-city="hyderabad">
+          <span class="city-dot" style="background:#EA580C"></span>
+          <span class="city-option-name" data-i18n="cityHyderabad">Hyderabad</span>
+          <span class="city-check">✓</span>
+        </button>
+        <button class="city-option" type="button" role="option" aria-selected="false" data-city="jaipur">
+          <span class="city-dot" style="background:#DB2777"></span>
+          <span class="city-option-name" data-i18n="cityJaipur">Jaipur</span>
+          <span class="city-check">✓</span>
+        </button>
+        <button class="city-option" type="button" role="option" aria-selected="false" data-city="kochi">
+          <span class="city-dot" style="background:#FFDF00"></span>
+          <span class="city-option-name" data-i18n="cityKochi">Kochi</span>
+          <span class="city-check">✓</span>
+        </button>
+        <button class="city-option" type="button" role="option" aria-selected="false" data-city="kolkata">
+          <span class="city-dot" style="background:#7C3AED"></span>
+          <span class="city-option-name" data-i18n="cityKolkata">Kolkata</span>
+          <span class="city-check">✓</span>
+        </button>
+        <button class="city-option" type="button" role="option" aria-selected="false" data-city="mumbai">
+          <span class="city-dot" style="background:#1E3A8A"></span>
+          <span class="city-option-name" data-i18n="cityMumbai">Mumbai</span>
+          <span class="city-check">✓</span>
+        </button>
+      </div>
     </div>
     <button id="searchToggleBtn" class="pill-btn icon-text-btn" title="Search stations or lines">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -140,7 +184,7 @@
       <div class="modal-header">
         <div>
           <h3 data-i18n="welcomeTitle">Welcome to MetroPulse</h3>
-          <span class="panel-subtitle" data-i18n="welcomeSubtitle">Bengaluru · Delhi · Kochi · Mumbai</span>
+          <span class="panel-subtitle" data-i18n="welcomeSubtitle">Bengaluru · Chennai · Delhi · Hyderabad · Jaipur · Kochi · Kolkata · Mumbai</span>
         </div>
         <button id="closeWelcomeBtn" class="icon-btn" title="Close">✕</button>
       </div>
@@ -196,7 +240,7 @@
         <ul>
           <li><strong data-i18n="srcBengaluru">Bengaluru (Namma Metro):</strong> <a href="https://github.com/Vonter/bmrcl-gtfs" target="_blank" rel="noopener">Vonter/bmrcl-gtfs</a></li>
           <li><strong data-i18n="srcDelhi">Delhi (DMRC):</strong> <span data-i18n="srcDelhiDesc">Open Transit Data Delhi / DMRC GTFS</span></li>
-          <li><strong data-i18n="srcKochiMumbai">Kochi (KMRL) &amp; Mumbai (MMOPL/MMMOCL/MMRCL):</strong> <a href="https://github.com/reclaimchennai/India_GTFS" target="_blank" rel="noopener">reclaimchennai/India_GTFS</a></li>
+          <li><strong data-i18n="srcKochiMumbai">Chennai, Hyderabad, Jaipur, Kochi, Kolkata &amp; Mumbai:</strong> <a href="https://github.com/reclaimchennai/India_GTFS" target="_blank" rel="noopener">reclaimchennai/India_GTFS</a></li>
           <li><strong data-i18n="srcBasemap">Base Map:</strong> <a href="https://openfreemap.org/" target="_blank" rel="noopener">OpenFreeMap</a> / OpenMapTiles / OpenStreetMap.</li>
         </ul>
       </div>
@@ -204,6 +248,6 @@
   </div>
 
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-  <script src="app.js?v=7"></script>
+  <script src="app.js?v=8"></script>
 </body>
 </html>
