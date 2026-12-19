@@ -346,7 +346,7 @@ html, body {
 /* Side Panel */
 .side-panel {
   position: absolute;
-  top: 14px;
+  top: 62px;
   left: 14px;
   bottom: 68px;
   width: 360px;
@@ -1056,6 +1056,32 @@ body.dark .maplibregl-ctrl-attrib a {
     width: auto;
   }
 
+  /* On mobile, when a route is active, turn sidePanel into a compact bottom sheet so the highlighted map stays visible */
+  .side-panel.route-active {
+    top: auto;
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    max-height: 43vh;
+    z-index: 28;
+  }
+
+  .side-panel.route-active #searchBoxWrap {
+    display: none;
+  }
+
+  .side-panel.route-active .side-panel-header {
+    padding: 10px 14px;
+  }
+
+  .side-panel.route-active .panel-body {
+    padding: 10px 12px;
+  }
+
+  .side-panel.route-active .route-summary-card,
+  .side-panel.route-active .route-seg-card {
+    padding: 8px 10px;
+    margin-bottom: 6px;
+  }
+
   .chat-drawer {
     left: 10px;
     right: 10px;
@@ -1553,13 +1579,46 @@ body.dark .maplibregl-ctrl-attrib a {
 
 .route-field-wrap input {
   width: 100%;
-  padding: 8px 10px 8px 26px;
+  padding: 8px 28px 8px 26px;
   border-radius: 8px;
   border: 1px solid var(--border);
   background: var(--bg-surface);
   color: var(--text-primary);
   font-size: 13px;
   outline: none;
+}
+
+.input-clear-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.input-clear-wrap input {
+  padding-right: 30px;
+}
+
+.input-clear-btn {
+  position: absolute;
+  right: 7px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: none;
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+  font-size: 11px;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 3;
+}
+
+.input-clear-btn:hover {
+  background: var(--border);
+  color: var(--text-primary);
 }
 
 .route-field-wrap input:focus {

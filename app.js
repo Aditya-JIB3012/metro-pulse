@@ -586,6 +586,27 @@ let activeRoutePlan = null;
 let routeFromId = null;
 let routeToId = null;
 let panelMode = "search"; // 'search' | 'route'
+let lineOffsetsSec = {};
+try {
+  lineOffsetsSec = JSON.parse(localStorage.getItem("metropulse_line_offsets") || "{}") || {};
+} catch (_) {
+  lineOffsetsSec = {};
+}
+
+function getLineOffsetSec(routeId) {
+  return Number(lineOffsetsSec[`${currentCityId}:${routeId}`] || 0);
+}
+
+function setLineOffsetSec(routeId, secOffset) {
+  const key = `${currentCityId}:${routeId}`;
+  const clamped = Math.max(-600, Math.min(600, Math.round(secOffset)));
+  if (clamped === 0) delete lineOffsetsSec[key];
+  else lineOffsetsSec[key] = clamped;
+  try {
+    localStorage.setItem("metropulse_line_offsets", JSON.stringify(lineOffsetsSec));
+  } catch (_) {}
+  tickSimulation(true);
+}
 
 function getISTSeconds() {
   const now = new Date();
@@ -682,11 +703,12 @@ function computeActiveTrains(sec) {
     if (trip.s !== svc) continue;
     if (!activeLines.has(trip.r)) continue;
 
-    let evalSec = sec;
-    if (sec >= trip.start && sec <= trip.end) {
-      evalSec = sec;
-    } else if (trip.end >= 86400 && sec + 86400 >= trip.start && sec + 86400 <= trip.end) {
-      evalSec = sec + 86400;
+    const lineSec = sec + getLineOffsetSec(trip.r);
+    let evalSec = lineSec;
+    if (lineSec >= trip.start && lineSec <= trip.end) {
+      evalSec = lineSec;
+    } else if (trip.end >= 86400 && lineSec + 86400 >= trip.start && lineSec + 86400 <= trip.end) {
+      evalSec = lineSec + 86400;
     } else {
       continue;
     }
@@ -714,12 +736,15 @@ function computeActiveTrains(sec) {
         const [nsid, narr, , ndist] = st[i + 1];
         const dt = narr - dep;
         const frac = dt > 0 ? (evalSec - dep) / dt : 0;
-        posDist = dist + frac * (ndist - dist);
+        const smooth = frac * frac * (3 - 2 * frac);
+        const eased = 0.35 * frac + 0.65 * smooth;
+        const velScale = 0.35 + 0.65 * (6 * frac * (1 - frac));
+        posDist = dist + eased * (ndist - dist);
         prevStationId = sid;
         nextStationId = nsid;
-        nextArrSec = narr;
+        nextArrSec = narr - getLineOffsetSec(trip.r);
         const dd = ndist - dist;
-        speedKmh = dt > 0 ? Math.round((dd / (dt / 3600)) * 10) / 10 : 35;
+        speedKmh = dt > 0 ? Math.round(((dd / (dt / 3600)) * velScale) * 10) / 10 : 35;
         status = `To ${metroData.stations[nsid]?.name || nsid}`;
         break;
       }
@@ -1557,6 +1582,7 @@ function findStationMatch(query) {
 
 function clearRouteHighlight() {
   activeRoutePlan = null;
+  document.getElementById("sidePanel")?.classList.remove("route-active");
   applyRouteHighlightState();
   document.getElementById("routeClearBtn")?.classList.add("hidden");
 }
@@ -1846,11 +1872,15 @@ function showRouteOnMap(fromId, toId) {
   const toInput = document.getElementById("routeToInput");
   if (fromInput && fromSt) fromInput.value = getStationName(fromSt);
   if (toInput && toSt) toInput.value = getStationName(toSt);
+  syncInputClearBtn("routeFromInput", "routeFromClearBtn");
+  syncInputClearBtn("routeToInput", "routeToClearBtn");
   document.getElementById("routeFromSuggest")?.classList.add("hidden");
   document.getElementById("routeToSuggest")?.classList.add("hidden");
   document.getElementById("routeClearBtn")?.classList.remove("hidden");
 
-  document.getElementById("sidePanel").classList.remove("hidden");
+  const sidePanelEl = document.getElementById("sidePanel");
+  sidePanelEl.classList.remove("hidden");
+  sidePanelEl.classList.add("route-active");
   document.getElementById("searchBoxWrap").classList.remove("hidden");
   setPanelMode("route");
   document.getElementById("panelTitle").textContent = "Metro Route";
@@ -1867,7 +1897,17 @@ function showRouteOnMap(fromId, toId) {
       bounds.extend(f.geometry.coordinates);
     }
     if (!bounds.isEmpty()) {
-      map.fitBounds(bounds, { padding: { top: 80, bottom: 80, left: window.innerWidth > 640 ? 390 : 40, right: 50 }, maxZoom: 14.5, duration: 800 });
+      const isMobile = window.innerWidth <= 640;
+      map.fitBounds(bounds, {
+        padding: {
+          top: isMobile ? 96 : 80,
+          bottom: isMobile ? Math.round(window.innerHeight * 0.46) : 80,
+          left: isMobile ? 32 : 390,
+          right: isMobile ? 32 : 50,
+        },
+        maxZoom: 14.5,
+        duration: 800,
+      });
     }
   }
 
@@ -1901,9 +1941,16 @@ function showRouteOnMap(fromId, toId) {
       <div class="route-summary-meta">~<strong>${plan.estMinutes} min</strong> · ${plan.totalStops} stops · ${plan.transfers} transfer${plan.transfers === 1 ? "" : "s"}</div>
     </div>
     ${segsHtml}
-    <button id="clearRouteHighlightBtn" class="secondary-btn full-width" type="button" style="margin-top:4px">Clear Route Highlight</button>
+    <div style="display:flex;gap:6px;margin-top:4px">
+      <button id="editRouteInputsBtn" class="secondary-btn" type="button" style="flex:1">Edit From / To</button>
+      <button id="clearRouteHighlightBtn" class="secondary-btn" type="button" style="flex:1">Clear Route</button>
+    </div>
   `;
   body.scrollTop = 0;
+  body.querySelector("#editRouteInputsBtn").onclick = () => {
+    sidePanelEl.classList.remove("route-active");
+    document.getElementById("routeFromInput")?.focus();
+  };
   body.querySelector("#clearRouteHighlightBtn").onclick = () => {
     clearRouteHighlight();
     renderRouteHelperPrompt();
@@ -1938,9 +1985,29 @@ function clearSelection(restoreView = false) {
   }
 }
 
+function syncInputClearBtn(inputId, btnId) {
+  const inp = document.getElementById(inputId);
+  const btn = document.getElementById(btnId);
+  if (inp && btn) btn.classList.toggle("hidden", !inp.value.trim());
+}
+
+function resetRouteInputs() {
+  routeFromId = null;
+  routeToId = null;
+  const fInp = document.getElementById("routeFromInput");
+  const tInp = document.getElementById("routeToInput");
+  if (fInp) fInp.value = "";
+  if (tInp) tInp.value = "";
+  document.getElementById("routeFromSuggest")?.classList.add("hidden");
+  document.getElementById("routeToSuggest")?.classList.add("hidden");
+  syncInputClearBtn("routeFromInput", "routeFromClearBtn");
+  syncInputClearBtn("routeToInput", "routeToClearBtn");
+}
+
 function openSearchPanel(initialQuery = "", mode = "search") {
   const city = CITIES[currentCityId];
   clearSelection();
+  resetRouteInputs();
   document.getElementById("sidePanel").classList.remove("hidden");
   document.getElementById("searchBoxWrap").classList.remove("hidden");
   setPanelMode(mode);
@@ -1953,6 +2020,7 @@ function openSearchPanel(initialQuery = "", mode = "search") {
   } else {
     const input = document.getElementById("searchInput");
     input.value = initialQuery;
+    syncInputClearBtn("searchInput", "searchClearBtn");
     renderSearchResults(initialQuery);
     input.focus();
   }
@@ -2068,9 +2136,11 @@ function openStationPanel(stationId, activeTabLine = null) {
   const upcoming = [];
   for (const trip of metroData.trips) {
     if (trip.s !== svc) continue;
+    const off = getLineOffsetSec(trip.r);
     for (let i = 0; i < trip.st.length - 1; i++) {
-      const [sid, , dep] = trip.st[i];
+      const [sid, , rawDep] = trip.st[i];
       if (sid !== stationId) continue;
+      const dep = rawDep - off;
       if (dep >= simSec && dep <= simSec + 3600) {
         upcoming.push({ trip, dep });
         break;
@@ -2145,12 +2215,33 @@ function openStationPanel(stationId, activeTabLine = null) {
       .join("");
   }
 
+  const calLines = (currentTab === "ALL" ? st.lines : [currentTab]).filter((lid) => metroData.routes[lid]);
+  const calHtml = calLines
+    .map((lid) => {
+      const r = metroData.routes[lid];
+      const offMin = Math.round(getLineOffsetSec(lid) / 60);
+      const offLabel = offMin === 0 ? "On schedule" : offMin > 0 ? `+${offMin}m faster` : `${offMin}m slower`;
+      return `
+        <div class="eta-row" style="gap:6px">
+          <span style="font-size:12px"><span class="line-dot" style="display:inline-block;background:${r.color};margin-right:5px"></span><strong>${r.short_name}</strong>: ${offLabel}</span>
+          <span style="display:inline-flex;gap:4px">
+            <button type="button" class="bot-chip-inline" data-cal-line="${lid}" data-cal-delta="-60">−1m</button>
+            <button type="button" class="bot-chip-inline" data-cal-line="${lid}" data-cal-delta="60">+1m</button>
+            ${offMin !== 0 ? `<button type="button" class="bot-chip-inline" data-cal-reset="${lid}">Reset</button>` : ""}
+          </span>
+        </div>
+      `;
+    })
+    .join("");
+
   const body = document.getElementById("panelBody");
   body.innerHTML = `
     <div class="badge-row" style="margin-bottom:10px">${badges}</div>
     ${walkHtml}
     <div class="section-label">Next Scheduled Departures (60 min)</div>
     ${depsHtml}
+    <div class="section-label" style="margin-top:10px">Live Timing Calibration</div>
+    ${calHtml}
   `;
   body.scrollTop = 0;
 
@@ -2159,6 +2250,20 @@ function openStationPanel(stationId, activeTabLine = null) {
   });
   body.querySelectorAll("[data-trip-id]").forEach((el) => {
     el.onclick = () => openTrainPanel(el.dataset.tripId);
+  });
+  body.querySelectorAll("[data-cal-line]").forEach((btn) => {
+    btn.onclick = () => {
+      const lid = btn.dataset.calLine;
+      const delta = Number(btn.dataset.calDelta);
+      setLineOffsetSec(lid, getLineOffsetSec(lid) + delta);
+      openStationPanel(stationId, activeTabLine);
+    };
+  });
+  body.querySelectorAll("[data-cal-reset]").forEach((btn) => {
+    btn.onclick = () => {
+      setLineOffsetSec(btn.dataset.calReset, 0);
+      openStationPanel(stationId, activeTabLine);
+    };
   });
 }
 
@@ -2418,13 +2523,19 @@ function updateI18n() {
 function renderQuickChips() {
   const wrap = document.getElementById("quickChips");
   wrap.innerHTML = "";
-  for (const q of CITIES[currentCityId].quickChips) {
+  const chips = CITIES[currentCityId].quickChips || [];
+  const fInp = document.getElementById("routeFromInput");
+  const tInp = document.getElementById("routeToInput");
+  if (fInp && chips[0]) fInp.placeholder = `From station (e.g. ${chips[0]})…`;
+  if (tInp && chips[1]) tInp.placeholder = `To station (e.g. ${chips[1]})…`;
+  for (const q of chips) {
     const btn = document.createElement("button");
     btn.className = "chip";
     btn.dataset.query = q;
     btn.textContent = q;
     btn.onclick = () => {
       document.getElementById("searchInput").value = q;
+      syncInputClearBtn("searchInput", "searchClearBtn");
       renderSearchResults(q);
     };
     wrap.appendChild(btn);
@@ -2570,8 +2681,16 @@ async function init() {
     clearSelection(true);
   };
   document.getElementById("searchInput").addEventListener("input", (e) => {
+    syncInputClearBtn("searchInput", "searchClearBtn");
     renderSearchResults(e.target.value);
   });
+  document.getElementById("searchClearBtn").onclick = () => {
+    const inp = document.getElementById("searchInput");
+    inp.value = "";
+    syncInputClearBtn("searchInput", "searchClearBtn");
+    renderSearchResults("");
+    inp.focus();
+  };
   document.getElementById("tabSearchMode").onclick = () => {
     setPanelMode("search");
     renderSearchResults(document.getElementById("searchInput").value);
@@ -2581,11 +2700,22 @@ async function init() {
     if (!activeRoutePlan) renderRouteHelperPrompt();
   };
 
-  function bindRouteAutocomplete(inputId, suggestId, onPick) {
+  function bindRouteAutocomplete(inputId, suggestId, clearBtnId, onPick) {
     const inp = document.getElementById(inputId);
     const box = document.getElementById(suggestId);
+    const clr = document.getElementById(clearBtnId);
     if (!inp || !box) return;
+    if (clr) {
+      clr.onclick = () => {
+        inp.value = "";
+        onPick(null);
+        box.classList.add("hidden");
+        syncInputClearBtn(inputId, clearBtnId);
+        inp.focus();
+      };
+    }
     inp.addEventListener("input", () => {
+      syncInputClearBtn(inputId, clearBtnId);
       onPick(null);
       const q = inp.value.trim();
       if (!q || !metroData) {
@@ -2612,6 +2742,7 @@ async function init() {
           if (st) {
             inp.value = getStationName(st);
             onPick(st.id);
+            syncInputClearBtn(inputId, clearBtnId);
           }
           box.classList.add("hidden");
         };
@@ -2619,10 +2750,10 @@ async function init() {
     });
   }
 
-  bindRouteAutocomplete("routeFromInput", "routeFromSuggest", (id) => {
+  bindRouteAutocomplete("routeFromInput", "routeFromSuggest", "routeFromClearBtn", (id) => {
     routeFromId = id;
   });
-  bindRouteAutocomplete("routeToInput", "routeToSuggest", (id) => {
+  bindRouteAutocomplete("routeToInput", "routeToSuggest", "routeToClearBtn", (id) => {
     routeToId = id;
   });
 
@@ -2632,6 +2763,8 @@ async function init() {
     const tmpVal = fInp.value;
     fInp.value = tInp.value;
     tInp.value = tmpVal;
+    syncInputClearBtn("routeFromInput", "routeFromClearBtn");
+    syncInputClearBtn("routeToInput", "routeToClearBtn");
     const tmpId = routeFromId;
     routeFromId = routeToId;
     routeToId = tmpId;

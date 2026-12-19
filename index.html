@@ -88,7 +88,10 @@
       </div>
 
       <div id="searchModePane">
-        <input id="searchInput" type="text" placeholder="Search station, line, or destination…" autocomplete="off" />
+        <div class="input-clear-wrap">
+          <input id="searchInput" type="text" placeholder="Search station, line, or destination…" autocomplete="off" />
+          <button id="searchClearBtn" class="input-clear-btn hidden" type="button" title="Clear search" aria-label="Clear search">✕</button>
+        </div>
         <div class="quick-chips" id="quickChips"></div>
       </div>
 
@@ -97,12 +100,14 @@
           <div class="route-inputs-col">
             <div class="route-field-wrap">
               <span class="route-dot origin"></span>
-              <input id="routeFromInput" type="text" placeholder="From station (e.g. MG Road)…" autocomplete="off" />
+              <input id="routeFromInput" type="text" placeholder="From station…" autocomplete="off" />
+              <button id="routeFromClearBtn" class="input-clear-btn hidden" type="button" title="Clear From" aria-label="Clear From">✕</button>
               <div id="routeFromSuggest" class="route-suggest hidden"></div>
             </div>
             <div class="route-field-wrap">
               <span class="route-dot dest"></span>
-              <input id="routeToInput" type="text" placeholder="To station (e.g. Jayanagar)…" autocomplete="off" />
+              <input id="routeToInput" type="text" placeholder="To station…" autocomplete="off" />
+              <button id="routeToClearBtn" class="input-clear-btn hidden" type="button" title="Clear To" aria-label="Clear To">✕</button>
               <div id="routeToSuggest" class="route-suggest hidden"></div>
             </div>
           </div>
