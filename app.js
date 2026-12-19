@@ -582,6 +582,10 @@ let selectedStationId = null;
 let followTrainId = null;
 let userLocation = null;
 let preFocusView = null;
+let activeRoutePlan = null;
+let routeFromId = null;
+let routeToId = null;
+let panelMode = "search"; // 'search' | 'route'
 
 function getISTSeconds() {
   const now = new Date();
@@ -1149,6 +1153,107 @@ function setupMetroLayers() {
     });
   }
 
+  if (!map.getSource("route-highlight-lines")) {
+    map.addSource("route-highlight-lines", {
+      type: "geojson",
+      data: { type: "FeatureCollection", features: [] },
+    });
+    map.addLayer(
+      {
+        id: "route-highlight-casing",
+        type: "line",
+        source: "route-highlight-lines",
+        layout: { "line-cap": "round", "line-join": "round" },
+        paint: {
+          "line-color": isDark ? "#09090b" : "#ffffff",
+          "line-width": ["interpolate", ["linear"], ["zoom"], 10, 7, 15, 11],
+          "line-opacity": 0.95,
+        },
+      },
+      "metro-trains-halo"
+    );
+    map.addLayer(
+      {
+        id: "route-highlight-line",
+        type: "line",
+        source: "route-highlight-lines",
+        layout: { "line-cap": "round", "line-join": "round" },
+        paint: {
+          "line-color": ["get", "color"],
+          "line-width": ["interpolate", ["linear"], ["zoom"], 10, 4.5, 15, 7.5],
+          "line-opacity": 1,
+        },
+      },
+      "metro-trains-halo"
+    );
+  }
+
+  if (!map.getSource("route-highlight-stations")) {
+    map.addSource("route-highlight-stations", {
+      type: "geojson",
+      data: { type: "FeatureCollection", features: [] },
+    });
+    map.addLayer(
+      {
+        id: "route-highlight-stations-circle",
+        type: "circle",
+        source: "route-highlight-stations",
+        paint: {
+          "circle-radius": [
+            "match",
+            ["get", "role"],
+            "origin", 8,
+            "dest", 8,
+            "interchange", 7.5,
+            5,
+          ],
+          "circle-color": [
+            "match",
+            ["get", "role"],
+            "origin", "#10b981",
+            "dest", "#ef4444",
+            "#ffffff",
+          ],
+          "circle-stroke-width": [
+            "match",
+            ["get", "role"],
+            "origin", 3,
+            "dest", 3,
+            "interchange", 3,
+            2.2,
+          ],
+          "circle-stroke-color": [
+            "match",
+            ["get", "role"],
+            "origin", "#ffffff",
+            "dest", "#ffffff",
+            "interchange", "#111827",
+            ["get", "color"],
+          ],
+        },
+      },
+      "metro-trains-halo"
+    );
+    map.addLayer({
+      id: "route-highlight-stations-label",
+      type: "symbol",
+      source: "route-highlight-stations",
+      layout: {
+        "text-field": ["get", "name"],
+        "text-font": ["Noto Sans Regular"],
+        "text-size": ["match", ["get", "role"], "origin", 12, "dest", 12, "interchange", 11.5, 10.5],
+        "text-offset": [0, 1.25],
+        "text-anchor": "top",
+        "text-optional": true,
+      },
+      paint: {
+        "text-color": isDark ? "#fafafa" : "#111827",
+        "text-halo-color": isDark ? "#18181b" : "#ffffff",
+        "text-halo-width": 1.8,
+      },
+    });
+  }
+
   if (!map.getSource("user-location")) {
     map.addSource("user-location", {
       type: "geojson",
@@ -1304,12 +1409,526 @@ function savePreFocusView() {
   }
 }
 
+const STATION_ALIASES = {
+  "e city": "electronic city",
+  ecity: "electronic city",
+  "silk board": "central silk board",
+  "city railway": "krantivira sangolli rayanna",
+  "ksr railway": "krantivira sangolli rayanna",
+  majestic: "nadaprabhu kempegowda",
+  cp: "rajiv chowk",
+  "connaught place": "rajiv chowk",
+  vt: "chhatrapati shivaji",
+  csmt: "chhatrapati shivaji",
+};
+
+function normalizeStationText(s) {
+  return String(s || "")
+    .toLowerCase()
+    .replace(/\b(metro|station|stn|line|depot)\b/g, " ")
+    .replace(/[^a-z0-9\u0900-\u0fff\s]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function stationEditDistance(a, b) {
+  const m = a.length;
+  const n = b.length;
+  if (!m) return n;
+  if (!n) return m;
+  const dp = Array.from({ length: n + 1 }, (_, j) => j);
+  for (let i = 1; i <= m; i++) {
+    let prev = dp[0];
+    dp[0] = i;
+    for (let j = 1; j <= n; j++) {
+      const tmp = dp[j];
+      dp[j] = a[i - 1] === b[j - 1] ? prev : 1 + Math.min(prev, dp[j], dp[j - 1]);
+      prev = tmp;
+    }
+  }
+  return dp[n];
+}
+
+function stationFuzzyScore(query, candidate) {
+  const q = normalizeStationText(query);
+  const c = normalizeStationText(candidate);
+  if (!q || !c) return 0;
+  if (c === q) return 100;
+  if (c.startsWith(q)) return 90 - Math.min(20, c.length - q.length) * 0.2;
+  if (c.includes(q)) return 75 - Math.min(20, c.length - q.length) * 0.2;
+
+  const qTokens = q.split(" ").filter(Boolean);
+  const cTokens = c.split(" ").filter(Boolean);
+  if (!qTokens.length || !cTokens.length) return 0;
+
+  let qi = 0;
+  let ci = 0;
+  while (qi < qTokens.length && ci < cTokens.length) {
+    const qt = qTokens[qi];
+    if (qt.length >= 2 && ci + qt.length <= cTokens.length) {
+      let init = "";
+      for (let k = 0; k < qt.length; k++) init += cTokens[ci + k][0];
+      if (init === qt) {
+        qi += 1;
+        ci += qt.length;
+        continue;
+      }
+    }
+    if (cTokens[ci].startsWith(qt) || cTokens[ci].includes(qt)) {
+      qi += 1;
+      ci += 1;
+      continue;
+    }
+    ci += 1;
+  }
+  if (qi === qTokens.length) return qTokens.length >= 2 ? 92 : 88;
+
+  const maxLen = Math.max(q.length, c.length);
+  const fullSim = maxLen > 0 ? 1 - stationEditDistance(q, c) / maxLen : 0;
+  let tokenSimSum = 0;
+  for (const qt of qTokens) {
+    let bestTok = 0;
+    for (const ct of cTokens) {
+      const ml = Math.max(qt.length, ct.length);
+      const sim = ml > 0 ? 1 - stationEditDistance(qt, ct) / ml : 0;
+      if (sim > bestTok) bestTok = sim;
+    }
+    tokenSimSum += bestTok;
+  }
+  const avgTokSim = tokenSimSum / qTokens.length;
+  return Math.max(fullSim * 85, avgTokSim * 80);
+}
+
+function findStationSuggestions(query, limit = 8) {
+  if (!metroData || !query) return [];
+  const qNorm = normalizeStationText(query);
+  const resolved = STATION_ALIASES[qNorm] || query;
+  const scored = [];
+  for (const st of Object.values(metroData.stations)) {
+    const s1 = stationFuzzyScore(resolved, st.name);
+    const s2 = st.name_local ? stationFuzzyScore(resolved, st.name_local) : 0;
+    const s3 = st.id && st.id.toLowerCase() === qNorm ? 95 : 0;
+    const score = Math.max(s1, s2, s3);
+    if (score >= 42) scored.push({ st, score });
+  }
+  scored.sort((a, b) => b.score - a.score || b.st.lines.length - a.st.lines.length);
+  return scored.slice(0, limit).map((x) => x.st);
+}
+
+function getStationShortForm(st) {
+  if (!st || !st.name) return "";
+  const lower = st.name.toLowerCase();
+  if (lower.includes("krantivira sangolli rayanna")) return "KSR";
+  if (lower.includes("pattandur agrahara") || st.id === "ITPL") return "ITPL";
+  if (lower.includes("rajiv chowk")) return "CP";
+  if (lower.includes("chhatrapati shivaji")) return "CSMT";
+  if (lower.includes("central silk board")) return "Silk Board";
+
+  const words = st.name.replace(/[.,()]/g, " ").trim().split(/\s+/);
+  if (
+    words.length === 3 &&
+    /^(road|nagar|market)$/i.test(words[2]) &&
+    words[0].length >= 3 &&
+    words[1].length >= 3
+  ) {
+    return `${words[0][0].toUpperCase()}${words[1][0].toUpperCase()} ${words[2]}`;
+  }
+  return "";
+}
+
+function findStationMatch(query) {
+  if (!metroData || !query) return null;
+  const qNorm = normalizeStationText(query);
+  const resolved = STATION_ALIASES[qNorm] || query;
+  let best = null;
+  let bestScore = 0;
+  for (const st of Object.values(metroData.stations)) {
+    const s1 = stationFuzzyScore(resolved, st.name);
+    const s2 = st.name_local ? stationFuzzyScore(resolved, st.name_local) : 0;
+    const s3 = st.id && st.id.toLowerCase() === qNorm ? 95 : 0;
+    const score = Math.max(s1, s2, s3);
+    if (score > bestScore) {
+      bestScore = score;
+      best = st;
+    }
+  }
+  return bestScore >= 55 ? best : null;
+}
+
+function clearRouteHighlight() {
+  activeRoutePlan = null;
+  applyRouteHighlightState();
+  document.getElementById("routeClearBtn")?.classList.add("hidden");
+}
+
+function applyRouteHighlightState() {
+  if (!map) return;
+  const hasRoute = Boolean(activeRoutePlan);
+  if (map.getLayer("metro-lines-layer")) {
+    map.setPaintProperty("metro-lines-layer", "line-opacity", hasRoute ? 0.14 : 0.92);
+    map.setPaintProperty("metro-lines-casing", "line-opacity", hasRoute ? 0.12 : 0.85);
+  }
+  if (map.getLayer("metro-stations-circle")) {
+    map.setPaintProperty("metro-stations-circle", "circle-opacity", hasRoute ? 0.18 : 1);
+    map.setPaintProperty("metro-stations-circle", "circle-stroke-opacity", hasRoute ? 0.18 : 1);
+  }
+  if (map.getLayer("metro-stations-label")) {
+    map.setPaintProperty("metro-stations-label", "text-opacity", hasRoute ? 0.15 : 1);
+  }
+  if (map.getLayer("metro-depots-icon")) {
+    map.setPaintProperty("metro-depots-icon", "icon-opacity", hasRoute ? 0.18 : 1);
+    map.setPaintProperty("metro-depots-icon", "text-opacity", hasRoute ? 0.18 : 1);
+  }
+  if (map.getLayer("metro-depots-label")) {
+    map.setPaintProperty("metro-depots-label", "text-opacity", hasRoute ? 0.15 : 1);
+    map.setPaintProperty("metro-depots-label", "icon-opacity", hasRoute ? 0.15 : 1);
+  }
+  if (map.getLayer("metro-trains-dot")) {
+    map.setPaintProperty("metro-trains-dot", "circle-opacity", hasRoute ? 0.2 : 1);
+    map.setPaintProperty("metro-trains-dot", "circle-stroke-opacity", hasRoute ? 0.2 : 1);
+  }
+  if (map.getLayer("metro-trains-arrow")) {
+    map.setPaintProperty("metro-trains-arrow", "icon-opacity", hasRoute ? 0.2 : 1);
+  }
+  if (!hasRoute) {
+    map.getSource("route-highlight-lines")?.setData({ type: "FeatureCollection", features: [] });
+    map.getSource("route-highlight-stations")?.setData({ type: "FeatureCollection", features: [] });
+  }
+}
+
+function planMetroRoute(fromId, toId) {
+  if (!metroData || !fromId || !toId || fromId === toId) return null;
+  const edges = new Map();
+  const stationRoutes = new Map();
+
+  function addEdge(u, v, cost, meta) {
+    if (!edges.has(u)) edges.set(u, []);
+    edges.get(u).push({ to: v, cost, meta });
+  }
+
+  const seenHop = new Map();
+  for (const trip of metroData.trips) {
+    const rId = trip.r;
+    for (let i = 0; i < trip.st.length; i++) {
+      const sid = trip.st[i][0];
+      if (!stationRoutes.has(sid)) stationRoutes.set(sid, new Set());
+      stationRoutes.get(sid).add(rId);
+
+      if (i + 1 < trip.st.length) {
+        const nextSid = trip.st[i + 1][0];
+        const dtSec = Math.max(60, (trip.st[i + 1][1] || trip.st[i][2] + 120) - trip.st[i][2]);
+        const hopKey = `${sid}->${nextSid}|${rId}`;
+        const prevMin = seenHop.get(hopKey);
+        const minCost = dtSec / 60;
+        if (prevMin === undefined || minCost < prevMin) {
+          seenHop.set(hopKey, minCost);
+        }
+      }
+    }
+  }
+
+  for (const [hopKey, mins] of seenHop.entries()) {
+    const [pair, rId] = hopKey.split("|");
+    const [a, b] = pair.split("->");
+    addEdge(`${a}|${rId}`, `${b}|${rId}`, mins, { type: "ride", routeId: rId, mins });
+  }
+
+  const TRANSFER_PENALTY = 5;
+  for (const [sid, rSet] of stationRoutes.entries()) {
+    const rArr = Array.from(rSet);
+    if (rArr.length < 2) continue;
+    for (let i = 0; i < rArr.length; i++) {
+      for (let j = 0; j < rArr.length; j++) {
+        if (i === j) continue;
+        addEdge(`${sid}|${rArr[i]}`, `${sid}|${rArr[j]}`, TRANSFER_PENALTY, {
+          type: "transfer",
+          stationId: sid,
+          fromRoute: rArr[i],
+          toRoute: rArr[j],
+        });
+      }
+    }
+  }
+
+  const dist = new Map();
+  const prev = new Map();
+  const queue = [];
+  const startRoutes = Array.from(stationRoutes.get(fromId) || []);
+  if (!startRoutes.length) return null;
+
+  for (const rId of startRoutes) {
+    const node = `${fromId}|${rId}`;
+    dist.set(node, 0);
+    queue.push({ node, cost: 0 });
+  }
+
+  let bestEndNode = null;
+  while (queue.length > 0) {
+    queue.sort((a, b) => a.cost - b.cost);
+    const { node, cost } = queue.shift();
+    if (cost > (dist.get(node) ?? Infinity)) continue;
+    const [sid] = node.split("|");
+    if (sid === toId) {
+      bestEndNode = node;
+      break;
+    }
+    for (const edge of edges.get(node) || []) {
+      const nextCost = cost + edge.cost;
+      if (nextCost < (dist.get(edge.to) ?? Infinity)) {
+        dist.set(edge.to, nextCost);
+        prev.set(edge.to, { from: node, meta: edge.meta });
+        queue.push({ node: edge.to, cost: nextCost });
+      }
+    }
+  }
+
+  if (!bestEndNode) return null;
+
+  const steps = [];
+  let cur = bestEndNode;
+  while (prev.has(cur)) {
+    const p = prev.get(cur);
+    steps.push({ to: cur, from: p.from, meta: p.meta });
+    cur = p.from;
+  }
+  steps.reverse();
+
+  const segments = [];
+  let currentSeg = null;
+  let totalRideMin = 0;
+  let transfers = 0;
+
+  for (const step of steps) {
+    if (step.meta.type === "ride") {
+      const [fromSid] = step.from.split("|");
+      const [toSid] = step.to.split("|");
+      totalRideMin += step.meta.mins;
+      if (!currentSeg || currentSeg.routeId !== step.meta.routeId) {
+        if (currentSeg) segments.push(currentSeg);
+        currentSeg = {
+          routeId: step.meta.routeId,
+          stations: [fromSid, toSid],
+          minutes: step.meta.mins,
+        };
+      } else {
+        currentSeg.stations.push(toSid);
+        currentSeg.minutes += step.meta.mins;
+      }
+    } else if (step.meta.type === "transfer") {
+      transfers += 1;
+    }
+  }
+  if (currentSeg) segments.push(currentSeg);
+
+  const totalStops = segments.reduce((acc, s) => acc + s.stations.length - 1, 0);
+  const estMinutes = Math.round(totalRideMin + transfers * 4);
+  return { fromId, toId, segments, totalStops, transfers, estMinutes };
+}
+
+function closestShapeIdx(pts, lon, lat) {
+  let bestIdx = 0;
+  let bestD = Infinity;
+  for (let i = 0; i < pts.length; i++) {
+    const dx = pts[i][0] - lon;
+    const dy = pts[i][1] - lat;
+    const d = dx * dx + dy * dy;
+    if (d < bestD) {
+      bestD = d;
+      bestIdx = i;
+    }
+  }
+  return bestIdx;
+}
+
+function sliceSegmentCoords(routeId, stationIds) {
+  const firstSt = metroData.stations[stationIds[0]];
+  const lastSt = metroData.stations[stationIds[stationIds.length - 1]];
+  if (firstSt && lastSt) {
+    for (const trip of metroData.trips) {
+      if (trip.r !== routeId || !trip.sh || !metroData.shapes[trip.sh]) continue;
+      let iA = -1;
+      let iB = -1;
+      for (let i = 0; i < trip.st.length; i++) {
+        if (trip.st[i][0] === stationIds[0] && iA === -1) iA = i;
+        if (trip.st[i][0] === stationIds[stationIds.length - 1] && iA !== -1) {
+          iB = i;
+          break;
+        }
+      }
+      if (iA !== -1 && iB !== -1 && iB > iA) {
+        const pts = metroData.shapes[trip.sh];
+        const idxA = closestShapeIdx(pts, firstSt.lon, firstSt.lat);
+        const idxB = closestShapeIdx(pts, lastSt.lon, lastSt.lat);
+        if (idxB > idxA) {
+          return pts.slice(idxA, idxB + 1).map((p) => [p[0], p[1]]);
+        }
+      }
+    }
+  }
+  return stationIds
+    .map((sid) => metroData.stations[sid])
+    .filter(Boolean)
+    .map((st) => [st.lon, st.lat]);
+}
+
+function buildRouteHighlightGeoJSON(plan) {
+  const lineFeatures = [];
+  const stationFeatures = [];
+  const seenStations = new Set();
+
+  for (let sIdx = 0; sIdx < plan.segments.length; sIdx++) {
+    const seg = plan.segments[sIdx];
+    const r = metroData.routes[seg.routeId];
+    const coords = sliceSegmentCoords(seg.routeId, seg.stations);
+    if (coords.length >= 2) {
+      lineFeatures.push({
+        type: "Feature",
+        properties: { routeId: seg.routeId, color: r?.color || "#8C2877" },
+        geometry: { type: "LineString", coordinates: coords },
+      });
+    }
+
+    for (let i = 0; i < seg.stations.length; i++) {
+      const sid = seg.stations[i];
+      const st = metroData.stations[sid];
+      if (!st) continue;
+      let role = "stop";
+      if (sIdx === 0 && i === 0) role = "origin";
+      else if (sIdx === plan.segments.length - 1 && i === seg.stations.length - 1) role = "dest";
+      else if (i === 0 || (i === seg.stations.length - 1 && sIdx < plan.segments.length - 1)) role = "interchange";
+
+      if (seenStations.has(sid) && role === "stop") continue;
+      seenStations.add(sid);
+      stationFeatures.push({
+        type: "Feature",
+        properties: {
+          id: sid,
+          name: getStationName(st),
+          color: r?.color || "#8C2877",
+          role,
+        },
+        geometry: { type: "Point", coordinates: [st.lon, st.lat] },
+      });
+    }
+  }
+
+  return {
+    lines: { type: "FeatureCollection", features: lineFeatures },
+    stations: { type: "FeatureCollection", features: stationFeatures },
+  };
+}
+
+function setPanelMode(mode) {
+  panelMode = mode;
+  const isRoute = mode === "route";
+  document.getElementById("tabSearchMode")?.classList.toggle("active", !isRoute);
+  document.getElementById("tabSearchMode")?.setAttribute("aria-selected", String(!isRoute));
+  document.getElementById("tabRouteMode")?.classList.toggle("active", isRoute);
+  document.getElementById("tabRouteMode")?.setAttribute("aria-selected", String(isRoute));
+  document.getElementById("searchModePane")?.classList.toggle("hidden", isRoute);
+  document.getElementById("routeModePane")?.classList.toggle("hidden", !isRoute);
+}
+
+function showRouteOnMap(fromId, toId) {
+  const plan = planMetroRoute(fromId, toId);
+  if (!plan) return null;
+
+  clearSelection(false);
+  savePreFocusView();
+
+  routeFromId = fromId;
+  routeToId = toId;
+  activeRoutePlan = plan;
+
+  const fromSt = metroData.stations[fromId];
+  const toSt = metroData.stations[toId];
+  const fromInput = document.getElementById("routeFromInput");
+  const toInput = document.getElementById("routeToInput");
+  if (fromInput && fromSt) fromInput.value = getStationName(fromSt);
+  if (toInput && toSt) toInput.value = getStationName(toSt);
+  document.getElementById("routeFromSuggest")?.classList.add("hidden");
+  document.getElementById("routeToSuggest")?.classList.add("hidden");
+  document.getElementById("routeClearBtn")?.classList.remove("hidden");
+
+  document.getElementById("sidePanel").classList.remove("hidden");
+  document.getElementById("searchBoxWrap").classList.remove("hidden");
+  setPanelMode("route");
+  document.getElementById("panelTitle").textContent = "Metro Route";
+  document.getElementById("panelSubtitle").textContent = `${getStationName(fromSt)} → ${getStationName(toSt)}`;
+
+  const gj = buildRouteHighlightGeoJSON(plan);
+  if (map) {
+    map.getSource("route-highlight-lines")?.setData(gj.lines);
+    map.getSource("route-highlight-stations")?.setData(gj.stations);
+    applyRouteHighlightState();
+
+    const bounds = new maplibregl.LngLatBounds();
+    for (const f of gj.stations.features) {
+      bounds.extend(f.geometry.coordinates);
+    }
+    if (!bounds.isEmpty()) {
+      map.fitBounds(bounds, { padding: { top: 80, bottom: 80, left: window.innerWidth > 640 ? 390 : 40, right: 50 }, maxZoom: 14.5, duration: 800 });
+    }
+  }
+
+  const segsHtml = plan.segments
+    .map((seg, idx) => {
+      const r = metroData.routes[seg.routeId];
+      const sA = metroData.stations[seg.stations[0]];
+      const sB = metroData.stations[seg.stations[seg.stations.length - 1]];
+      const stopsCount = seg.stations.length - 1;
+      const prefix = idx === 0 ? "Board" : "Transfer to";
+      return `
+        <div class="route-seg-card">
+          <div class="route-seg-bar" style="background:${r?.color || "#888"}"></div>
+          <div class="route-seg-body">
+            <div class="route-seg-header">${prefix} ${r?.short_name || seg.routeId} Line · ~${Math.max(1, Math.round(seg.minutes))} min</div>
+            <div class="route-seg-stops">
+              <strong style="cursor:pointer;text-decoration:underline" data-station-id="${sA.id}">${getStationName(sA)}</strong> → 
+              <strong style="cursor:pointer;text-decoration:underline" data-station-id="${sB.id}">${getStationName(sB)}</strong>
+              (${stopsCount} stop${stopsCount === 1 ? "" : "s"})
+            </div>
+          </div>
+        </div>
+      `;
+    })
+    .join("");
+
+  const body = document.getElementById("panelBody");
+  body.innerHTML = `
+    <div class="route-summary-card">
+      <div class="route-summary-title">${getStationName(fromSt)} → ${getStationName(toSt)}</div>
+      <div class="route-summary-meta">~<strong>${plan.estMinutes} min</strong> · ${plan.totalStops} stops · ${plan.transfers} transfer${plan.transfers === 1 ? "" : "s"}</div>
+    </div>
+    ${segsHtml}
+    <button id="clearRouteHighlightBtn" class="secondary-btn full-width" type="button" style="margin-top:4px">Clear Route Highlight</button>
+  `;
+  body.scrollTop = 0;
+  body.querySelector("#clearRouteHighlightBtn").onclick = () => {
+    clearRouteHighlight();
+    renderRouteHelperPrompt();
+  };
+  body.querySelectorAll("[data-station-id]").forEach((el) => {
+    el.onclick = () => openStationPanel(el.dataset.stationId);
+  });
+
+  return plan;
+}
+
+function renderRouteHelperPrompt() {
+  const body = document.getElementById("panelBody");
+  if (!body) return;
+  body.innerHTML = `<p class="popover-note">Select a <strong>From</strong> and <strong>To</strong> station above, then tap <strong>Find Route</strong> to highlight the shortest path on the map.</p>`;
+}
+
 function clearSelection(restoreView = false) {
   const hadStation = selectedStationId !== null;
   const hadTrain = selectedTrainId !== null;
+  const hadRoute = activeRoutePlan !== null;
   selectedTrainId = null;
   selectedStationId = null;
   followTrainId = null;
+  if (hadRoute) clearRouteHighlight();
   if (hadStation) map?.getSource("metro-stations")?.setData(buildStationsGeoJSON());
   if (hadTrain) tickSimulation(true);
   map?.getSource("walk-line")?.setData({ type: "FeatureCollection", features: [] });
@@ -1319,18 +1938,24 @@ function clearSelection(restoreView = false) {
   }
 }
 
-function openSearchPanel(initialQuery = "") {
+function openSearchPanel(initialQuery = "", mode = "search") {
   const city = CITIES[currentCityId];
   clearSelection();
   document.getElementById("sidePanel").classList.remove("hidden");
   document.getElementById("searchBoxWrap").classList.remove("hidden");
+  setPanelMode(mode);
   document.getElementById("panelTitle").textContent = city.name;
   document.getElementById("panelSubtitle").textContent = `${Object.keys(metroData.stations).length} stations · ${Object.keys(metroData.routes).length} lines`;
   document.getElementById("panelBody").scrollTop = 0;
-  const input = document.getElementById("searchInput");
-  input.value = initialQuery;
-  renderSearchResults(initialQuery);
-  input.focus();
+  if (mode === "route") {
+    renderRouteHelperPrompt();
+    document.getElementById("routeFromInput")?.focus();
+  } else {
+    const input = document.getElementById("searchInput");
+    input.value = initialQuery;
+    renderSearchResults(initialQuery);
+    input.focus();
+  }
 }
 
 function renderSearchResults(query) {
@@ -1361,10 +1986,11 @@ function renderSearchResults(query) {
   }
 
   // Stations matching
-  const matchedStations = Object.values(metroData.stations)
-    .filter((s) => !q || s.name.toLowerCase().includes(q) || (s.name_local && s.name_local.toLowerCase().includes(q)))
-    .sort((a, b) => b.lines.length - a.lines.length || a.name.localeCompare(b.name))
-    .slice(0, 25);
+  const matchedStations = q
+    ? findStationSuggestions(query, 25)
+    : Object.values(metroData.stations)
+        .sort((a, b) => b.lines.length - a.lines.length || a.name.localeCompare(b.name))
+        .slice(0, 25);
 
   if (matchedStations.length) {
     html += `<div class="section-label">Stations (${matchedStations.length})</div>`;
@@ -1375,10 +2001,12 @@ function renderSearchResults(query) {
           return `<span class="line-badge" style="background:${r.color};color:${r.text_color}">${r.short_name}</span>`;
         })
         .join("");
+      const shortForm = getStationShortForm(st);
+      const shortHtml = shortForm ? ` <span class="station-short-tag">(${shortForm})</span>` : "";
       html += `
         <div class="list-item" data-station-id="${st.id}">
           <div class="list-item-top">
-            <span>${getStationName(st)}</span>
+            <span>${getStationName(st)}${shortHtml}</span>
             ${st.wheelchair ? `<span title="Wheelchair accessible">♿</span>` : ""}
           </div>
           <div class="badge-row">${badges}</div>
@@ -1868,6 +2496,11 @@ async function switchCity(cityId, { isAutoDetect = false } = {}) {
   selectedStationId = null;
   followTrainId = null;
   preFocusView = null;
+  routeFromId = null;
+  routeToId = null;
+  clearRouteHighlight();
+  if (document.getElementById("routeFromInput")) document.getElementById("routeFromInput").value = "";
+  if (document.getElementById("routeToInput")) document.getElementById("routeToInput").value = "";
   document.getElementById("sidePanel").classList.add("hidden");
   document.getElementById("panelBody").scrollTop = 0;
 
@@ -1939,6 +2572,140 @@ async function init() {
   document.getElementById("searchInput").addEventListener("input", (e) => {
     renderSearchResults(e.target.value);
   });
+  document.getElementById("tabSearchMode").onclick = () => {
+    setPanelMode("search");
+    renderSearchResults(document.getElementById("searchInput").value);
+  };
+  document.getElementById("tabRouteMode").onclick = () => {
+    setPanelMode("route");
+    if (!activeRoutePlan) renderRouteHelperPrompt();
+  };
+
+  function bindRouteAutocomplete(inputId, suggestId, onPick) {
+    const inp = document.getElementById(inputId);
+    const box = document.getElementById(suggestId);
+    if (!inp || !box) return;
+    inp.addEventListener("input", () => {
+      onPick(null);
+      const q = inp.value.trim();
+      if (!q || !metroData) {
+        box.classList.add("hidden");
+        return;
+      }
+      const matches = findStationSuggestions(q, 8);
+      if (!matches.length) {
+        box.classList.add("hidden");
+        return;
+      }
+      box.innerHTML = matches
+        .map((st) => {
+          const dots = st.lines.map((lid) => `<span class="line-dot" style="display:inline-block;background:${metroData.routes[lid]?.color || "#888"}"></span>`).join(" ");
+          const shortForm = getStationShortForm(st);
+          const shortHtml = shortForm ? ` <span class="station-short-tag">(${shortForm})</span>` : "";
+          return `<button type="button" class="route-suggest-item" data-sid="${st.id}"><span>${getStationName(st)}${shortHtml}</span><span>${dots}</span></button>`;
+        })
+        .join("");
+      box.classList.remove("hidden");
+      box.querySelectorAll(".route-suggest-item").forEach((btn) => {
+        btn.onclick = () => {
+          const st = metroData.stations[btn.dataset.sid];
+          if (st) {
+            inp.value = getStationName(st);
+            onPick(st.id);
+          }
+          box.classList.add("hidden");
+        };
+      });
+    });
+  }
+
+  bindRouteAutocomplete("routeFromInput", "routeFromSuggest", (id) => {
+    routeFromId = id;
+  });
+  bindRouteAutocomplete("routeToInput", "routeToSuggest", (id) => {
+    routeToId = id;
+  });
+
+  document.getElementById("routeSwapBtn").onclick = () => {
+    const fInp = document.getElementById("routeFromInput");
+    const tInp = document.getElementById("routeToInput");
+    const tmpVal = fInp.value;
+    fInp.value = tInp.value;
+    tInp.value = tmpVal;
+    const tmpId = routeFromId;
+    routeFromId = routeToId;
+    routeToId = tmpId;
+    if (routeFromId && routeToId && routeFromId !== routeToId) {
+      showRouteOnMap(routeFromId, routeToId);
+    }
+  };
+
+  function triggerRouteSearch() {
+    const fText = document.getElementById("routeFromInput").value.trim();
+    const tText = document.getElementById("routeToInput").value.trim();
+    const fSt = routeFromId ? metroData.stations[routeFromId] : findStationMatch(fText);
+    const tSt = routeToId ? metroData.stations[routeToId] : findStationMatch(tText);
+    const fId = fSt?.id;
+    const tId = tSt?.id;
+    const body = document.getElementById("panelBody");
+    if (!fId) {
+      const sugs = findStationSuggestions(fText, 3);
+      if (sugs.length) {
+        const btns = sugs
+          .map((s) => `<button type="button" class="bot-chip-inline" data-pick-from="${s.id}">${getStationName(s)}</button>`)
+          .join(" ");
+        body.innerHTML = `<p class="popover-note">Couldn't find "<strong>${fText}</strong>". Did you mean:</p><div class="bot-pills-wrap">${btns}</div>`;
+        body.querySelectorAll("[data-pick-from]").forEach((b) => {
+          b.onclick = () => {
+            routeFromId = b.dataset.pickFrom;
+            document.getElementById("routeFromInput").value = getStationName(metroData.stations[routeFromId]);
+            triggerRouteSearch();
+          };
+        });
+      } else {
+        body.innerHTML = `<p class="popover-note">Please select a valid <strong>From</strong> station.</p>`;
+      }
+      return;
+    }
+    if (!tId) {
+      const sugs = findStationSuggestions(tText, 3);
+      if (sugs.length) {
+        const btns = sugs
+          .map((s) => `<button type="button" class="bot-chip-inline" data-pick-to="${s.id}">${getStationName(s)}</button>`)
+          .join(" ");
+        body.innerHTML = `<p class="popover-note">Couldn't find "<strong>${tText}</strong>". Did you mean:</p><div class="bot-pills-wrap">${btns}</div>`;
+        body.querySelectorAll("[data-pick-to]").forEach((b) => {
+          b.onclick = () => {
+            routeToId = b.dataset.pickTo;
+            document.getElementById("routeToInput").value = getStationName(metroData.stations[routeToId]);
+            triggerRouteSearch();
+          };
+        });
+      } else {
+        body.innerHTML = `<p class="popover-note">Please select a valid <strong>To</strong> station.</p>`;
+      }
+      return;
+    }
+    if (fId === tId) {
+      body.innerHTML = `<p class="popover-note">Origin and destination stations are the same.</p>`;
+      return;
+    }
+    if (!showRouteOnMap(fId, tId)) {
+      body.innerHTML = `<p class="popover-note">No connected metro route found between those stations.</p>`;
+    }
+  }
+
+  document.getElementById("routeFindBtn").onclick = triggerRouteSearch;
+  document.getElementById("routeToInput").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      triggerRouteSearch();
+    }
+  });
+  document.getElementById("routeClearBtn").onclick = () => {
+    clearRouteHighlight();
+    renderRouteHelperPrompt();
+  };
   document.querySelectorAll("#quickChips .chip").forEach((chip) => {
     chip.onclick = () => {
       document.getElementById("searchInput").value = chip.dataset.query;
@@ -1986,6 +2753,22 @@ async function init() {
     const dd = document.getElementById("cityDropdown");
     if (dd && !dd.contains(e.target)) {
       closeCityDropdown();
+    }
+    const sidePanel = document.getElementById("sidePanel");
+    const searchBtn = document.getElementById("searchToggleBtn");
+    const chatDrawer = document.getElementById("chatDrawer");
+    const chatBtn = document.getElementById("chatToggleBtn");
+    if (
+      sidePanel &&
+      !sidePanel.classList.contains("hidden") &&
+      !sidePanel.contains(e.target) &&
+      !searchBtn?.contains(e.target) &&
+      !chatDrawer?.contains(e.target) &&
+      !chatBtn?.contains(e.target)
+    ) {
+      sidePanel.classList.add("hidden");
+      document.getElementById("panelBody").scrollTop = 0;
+      clearSelection(false);
     }
   });
 
@@ -2250,6 +3033,9 @@ window.MetroPulseApp = {
     map?.flyTo({ center: [lon, lat], zoom });
   },
   openAbout: () => document.getElementById("aboutModal")?.classList.remove("hidden"),
+  planMetroRoute,
+  showRouteOnMap,
+  clearRouteHighlight,
   closeSidePanel: () => {
     document.getElementById("sidePanel")?.classList.add("hidden");
     clearSelection(true);

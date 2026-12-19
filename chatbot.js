@@ -674,11 +674,10 @@
             app().openStation(fromSt.id);
             return { html: `<p>You're already at <strong>${escapeHtml(getStationName(fromSt))}</strong>!</p>` };
           }
-          const plan = planMetroRoute(fromSt.id, toSt.id);
+          const plan = app().showRouteOnMap(fromSt.id, toSt.id);
           if (!plan) {
             return { html: `<p>No connected metro route found between <strong>${escapeHtml(getStationName(fromSt))}</strong> and <strong>${escapeHtml(getStationName(toSt))}</strong>.</p>` };
           }
-          app().openStation(fromSt.id);
           const segHtml = plan.segments.map((seg, idx) => {
             const r = metroData.routes[seg.routeId];
             const sA = metroData.stations[seg.stations[0]];
@@ -689,6 +688,7 @@
           }).join("");
           return {
             html: `<p><strong>Route:</strong> ${escapeHtml(getStationName(fromSt))} → ${escapeHtml(getStationName(toSt))} (~<strong>${plan.estMinutes} min</strong>, ${plan.totalStops} stops, ${plan.transfers} transfer${plan.transfers === 1 ? "" : "s"})</p>${segHtml}`,
+            closeDrawer: true,
           };
         }
 

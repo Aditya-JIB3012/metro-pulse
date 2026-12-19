@@ -82,8 +82,37 @@
     </div>
 
     <div id="searchBoxWrap" class="search-box-wrap">
-      <input id="searchInput" type="text" placeholder="Search station, line, or destination…" autocomplete="off" />
-      <div class="quick-chips" id="quickChips"></div>
+      <div class="panel-mode-tabs" role="tablist">
+        <button id="tabSearchMode" class="panel-mode-tab active" type="button" role="tab" aria-selected="true">Search</button>
+        <button id="tabRouteMode" class="panel-mode-tab" type="button" role="tab" aria-selected="false">Route (From → To)</button>
+      </div>
+
+      <div id="searchModePane">
+        <input id="searchInput" type="text" placeholder="Search station, line, or destination…" autocomplete="off" />
+        <div class="quick-chips" id="quickChips"></div>
+      </div>
+
+      <div id="routeModePane" class="route-mode-pane hidden">
+        <div class="route-inputs-row">
+          <div class="route-inputs-col">
+            <div class="route-field-wrap">
+              <span class="route-dot origin"></span>
+              <input id="routeFromInput" type="text" placeholder="From station (e.g. MG Road)…" autocomplete="off" />
+              <div id="routeFromSuggest" class="route-suggest hidden"></div>
+            </div>
+            <div class="route-field-wrap">
+              <span class="route-dot dest"></span>
+              <input id="routeToInput" type="text" placeholder="To station (e.g. Jayanagar)…" autocomplete="off" />
+              <div id="routeToSuggest" class="route-suggest hidden"></div>
+            </div>
+          </div>
+          <button id="routeSwapBtn" class="route-swap-btn" type="button" title="Swap From & To">⇅</button>
+        </div>
+        <div class="route-actions-row">
+          <button id="routeFindBtn" class="primary-btn route-find-btn" type="button">Find Route</button>
+          <button id="routeClearBtn" class="secondary-btn hidden" type="button">Clear</button>
+        </div>
+      </div>
     </div>
 
     <div id="panelBody" class="panel-body"></div>
