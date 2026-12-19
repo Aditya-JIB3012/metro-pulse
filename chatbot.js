@@ -899,10 +899,13 @@
       return handleCommand(`/firstlast ${flMatch[1]}`);
     }
 
-    // Switch city pattern
-    const cityMatch = input.match(/(?:switch\s+to|go\s+to|open|show)\s+([a-z]+)(?:\s+metro)?$/i);
-    if (cityMatch && findCity(cityMatch[1])) {
-      return handleCommand(`/city ${cityMatch[1]}`);
+    // Switch city pattern (e.g. "switch to bangalore", "change city to hyderabad", "open delhi metro", or just "bangalore")
+    const cityMatch = input.match(/^(?:(?:switch|change|go)\s+(?:city\s+)?(?:to\s+)?|open\s+|show\s+)?([a-z\s]+?)(?:\s+metro)?[.!?]*$/i);
+    if (cityMatch) {
+      const matchedCity = findCity(cityMatch[1]);
+      if (matchedCity) {
+        return handleCommand(`/city ${matchedCity.id}`);
+      }
     }
 
     // Follow train pattern
