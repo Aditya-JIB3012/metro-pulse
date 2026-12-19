@@ -154,6 +154,66 @@
     return (matched / qTokens.length) * 60;
   }
 
+  function editDistance(a, b) {
+    const m = a.length;
+    const n = b.length;
+    if (!m) return n;
+    if (!n) return m;
+    const dp = Array.from({ length: n + 1 }, (_, j) => j);
+    for (let i = 1; i <= m; i++) {
+      let prev = dp[0];
+      dp[0] = i;
+      for (let j = 1; j <= n; j++) {
+        const tmp = dp[j];
+        dp[j] = a[i - 1] === b[j - 1] ? prev : 1 + Math.min(prev, dp[j], dp[j - 1]);
+        prev = tmp;
+      }
+    }
+    return dp[n];
+  }
+
+  function typoScore(query, candidate) {
+    const q = normalizeText(query);
+    const c = normalizeText(candidate);
+    if (!q || !c) return 0;
+    const base = fuzzyScore(q, c);
+    if (base >= 55) return base;
+
+    const maxLen = Math.max(q.length, c.length);
+    const fullSim = maxLen > 0 ? 1 - editDistance(q, c) / maxLen : 0;
+
+    const qTokens = q.split(" ").filter(Boolean);
+    const cTokens = c.split(" ").filter(Boolean);
+    let tokenSimSum = 0;
+    for (const qt of qTokens) {
+      let bestTok = 0;
+      for (const ct of cTokens) {
+        const ml = Math.max(qt.length, ct.length);
+        const sim = ml > 0 ? 1 - editDistance(qt, ct) / ml : 0;
+        if (sim > bestTok) bestTok = sim;
+      }
+      tokenSimSum += bestTok;
+    }
+    const avgTokSim = qTokens.length ? tokenSimSum / qTokens.length : 0;
+    return Math.max(base, fullSim * 85, avgTokSim * 80);
+  }
+
+  function findStationSuggestions(query, limit = 3) {
+    const { metroData } = app().getState();
+    if (!metroData || !query) return [];
+    const qNorm = normalizeText(query);
+    const resolvedQuery = STATION_ALIASES[qNorm] || query;
+    const scored = [];
+    for (const st of Object.values(metroData.stations)) {
+      const s1 = typoScore(resolvedQuery, st.name);
+      const s2 = st.name_local ? typoScore(resolvedQuery, st.name_local) : 0;
+      const score = Math.max(s1, s2);
+      if (score >= 42) scored.push({ st, score });
+    }
+    scored.sort((a, b) => b.score - a.score);
+    return scored.slice(0, limit).map((x) => x.st);
+  }
+
   function findStation(query) {
     const { metroData } = app().getState();
     if (!metroData || !query) return null;
@@ -397,10 +457,52 @@
     return { type: "sec", sec: h * 3600 + min * 60 };
   }
 
+  let pendingConfirmCommand = null;
+
+  function buildDidYouMean(missingQuery, buildCmd, notFoundMsg) {
+    const suggestions = findStationSuggestions(missingQuery, 3);
+    if (!suggestions.length) {
+      pendingConfirmCommand = null;
+      return { html: `<p>${notFoundMsg}</p>` };
+    }
+    const { metroData, isDark } = app().getState();
+    const { getStationName } = app().helpers;
+    pendingConfirmCommand = buildCmd(getStationName(suggestions[0]));
+
+    const btns = suggestions
+      .map((st) => {
+        const primaryRoute = metroData?.routes?.[(st.lines || [])[0]];
+        const textColor = primaryRoute ? getReadableColor(primaryRoute.color, isDark) : "var(--accent)";
+        const dots = (st.lines || [])
+          .map((lid) => `<span class="line-dot bot-st-dot" style="background:${metroData?.routes?.[lid]?.color || "#888"}"></span>`)
+          .join("");
+        const cmd = buildCmd(getStationName(st));
+        return `<button class="bot-chip-inline bot-suggest-btn" data-run="${escapeHtml(cmd)}" style="color:${textColor}">${dots}<span>${escapeHtml(
+          getStationName(st)
+        )}</span></button>`;
+      })
+      .join(" ");
+
+    return {
+      html: `<p>${notFoundMsg} Did you mean:</p><div class="bot-pills-wrap">${btns}</div><p class="bot-muted" style="margin-top:6px">Tap a station or reply <strong>yes</strong> for <strong>${escapeHtml(
+        getStationName(suggestions[0])
+      )}</strong>.</p>`,
+    };
+  }
+
   // Command handlers returning { html, actions? }
   async function handleCommand(rawInput) {
     const input = rawInput.trim();
     if (!input) return null;
+
+    if (pendingConfirmCommand && /^(y|yes|yeah|yep|sure|ok|1)$/i.test(input)) {
+      const cmdToRun = pendingConfirmCommand;
+      pendingConfirmCommand = null;
+      return handleCommand(cmdToRun);
+    }
+    if (!input.startsWith("/")) {
+      pendingConfirmCommand = null;
+    }
 
     const state = app().getState();
     const { metroData, simSec, cities, currentCityId, effectiveServiceDay } = state;
@@ -471,7 +573,13 @@
           if (!metroData) return { html: `<p>Data is still loading…</p>` };
           if (!arg) return { html: `<p>Usage: <code>/next &lt;station&gt;</code> — e.g. <code>/next Indiranagar</code></p>` };
           const st = findStation(arg);
-          if (!st) return { html: `<p>No station found matching "<strong>${escapeHtml(arg)}</strong>" in ${escapeHtml(cities[currentCityId].name)}.</p>` };
+          if (!st) {
+            return buildDidYouMean(
+              arg,
+              (name) => `/next ${name}`,
+              `No station found matching "<strong>${escapeHtml(arg)}</strong>".`
+            );
+          }
           app().openStation(st.id);
 
           const svc = effectiveServiceDay;
@@ -506,7 +614,13 @@
           if (!metroData) return { html: `<p>Data is still loading…</p>` };
           if (!arg) return { html: `<p>Usage: <code>/firstlast &lt;station&gt;</code></p>` };
           const st = findStation(arg);
-          if (!st) return { html: `<p>No station found matching "<strong>${escapeHtml(arg)}</strong>".</p>` };
+          if (!st) {
+            return buildDidYouMean(
+              arg,
+              (name) => `/firstlast ${name}`,
+              `No station found matching "<strong>${escapeHtml(arg)}</strong>".`
+            );
+          }
           const svc = effectiveServiceDay;
           const byRoute = {};
           for (const trip of metroData.trips) {
@@ -538,10 +652,24 @@
           if (parts.length < 2 || !parts[0].trim() || !parts[1].trim()) {
             return { html: `<p>Usage: <code>/route &lt;from&gt; to &lt;to&gt;</code> — e.g. <code>/route Indiranagar to Majestic</code></p>` };
           }
-          const fromSt = findStation(parts[0]);
-          const toSt = findStation(parts.slice(1).join(" to "));
-          if (!fromSt) return { html: `<p>Couldn't find origin station "<strong>${escapeHtml(parts[0])}</strong>".</p>` };
-          if (!toSt) return { html: `<p>Couldn't find destination station "<strong>${escapeHtml(parts[1])}</strong>".</p>` };
+          const fromRaw = parts[0].trim();
+          const toRaw = parts.slice(1).join(" to ").trim();
+          const fromSt = findStation(fromRaw);
+          const toSt = findStation(toRaw);
+          if (!fromSt) {
+            return buildDidYouMean(
+              fromRaw,
+              (name) => `/route ${name} to ${toSt ? getStationName(toSt) : toRaw}`,
+              `Couldn't find origin station "<strong>${escapeHtml(fromRaw)}</strong>".`
+            );
+          }
+          if (!toSt) {
+            return buildDidYouMean(
+              toRaw,
+              (name) => `/route ${getStationName(fromSt)} to ${name}`,
+              `Couldn't find destination station "<strong>${escapeHtml(toRaw)}</strong>".`
+            );
+          }
           if (fromSt.id === toSt.id) {
             app().openStation(fromSt.id);
             return { html: `<p>You're already at <strong>${escapeHtml(getStationName(fromSt))}</strong>!</p>` };
@@ -624,7 +752,11 @@
             app().openDepot(dp.id);
             return { html: `<p>Focused on depot <strong>${escapeHtml(getDepotName(dp))}</strong>.</p>`, closeDrawer: true };
           }
-          return { html: `<p>Couldn't find any station, line, or depot matching "<strong>${escapeHtml(arg)}</strong>".</p>` };
+          return buildDidYouMean(
+            arg,
+            (name) => `/focus ${name}`,
+            `Couldn't find any station, line, or depot matching "<strong>${escapeHtml(arg)}</strong>".`
+          );
         }
 
         case "/filter": {

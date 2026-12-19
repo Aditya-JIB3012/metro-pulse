@@ -1253,6 +1253,13 @@ body.dark .maplibregl-ctrl-attrib a {
   border-color: var(--accent);
 }
 
+.bot-suggest-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+}
+
 .bot-link-btn {
   background: none;
   border: none;
