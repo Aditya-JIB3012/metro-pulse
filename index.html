@@ -138,9 +138,10 @@
     <button id="aboutBtn" class="pill-btn" title="Data sources & how this works">ⓘ Sources</button>
   </div>
 
-  <!-- Bottom Left: Lines Filter Button -->
+  <!-- Bottom Left: Lines Filter & AI Chatbot Buttons -->
   <div class="bottom-left">
     <button id="linesToggleBtn" class="pill-btn" title="Filter metro lines">Lines</button>
+    <button id="chatToggleBtn" class="pill-btn chat-trigger-btn" title="MetroPulse AI Assistant">✨ AI Chat</button>
   </div>
 
   <!-- Bottom Right: Map Controls (Layers, Locate, Zoom) -->
@@ -247,7 +248,47 @@
     </div>
   </div>
 
+  <!-- AI Chatbot Drawer -->
+  <section id="chatDrawer" class="chat-drawer hidden" aria-label="MetroPulse AI Assistant">
+    <div class="chat-header">
+      <div class="chat-title-wrap">
+        <span class="chat-sparkle">✨</span>
+        <div>
+          <h3>MetroPulse AI</h3>
+          <span class="chat-subtitle">Routes · Departures · Map Control</span>
+        </div>
+      </div>
+      <div class="chat-header-actions">
+        <button id="chatSettingsBtn" class="icon-btn" title="AI API Settings">⚙️</button>
+        <button id="closeChatBtn" class="icon-btn" title="Close chat">✕</button>
+      </div>
+    </div>
+
+    <div id="chatSettingsBox" class="chat-settings hidden">
+      <label class="chat-settings-label">Optional AI Provider (offline NLU works without a key)</label>
+      <div class="chat-settings-row">
+        <select id="aiProviderSelect">
+          <option value="gemini">Google Gemini</option>
+          <option value="openai">OpenAI (GPT-4o-mini)</option>
+        </select>
+        <input id="aiKeyInput" type="password" placeholder="Paste API key (stored locally)…" autocomplete="off" />
+        <button id="saveAiKeyBtn" class="secondary-btn">Save</button>
+      </div>
+    </div>
+
+    <div id="chatMessages" class="chat-messages"></div>
+
+    <div id="chatQuickChips" class="chat-quick-chips"></div>
+
+    <div class="chat-input-area">
+      <div id="chatSlashSuggest" class="chat-slash-suggest hidden"></div>
+      <input id="chatInput" type="text" placeholder="Ask a route, /next station, or /help…" autocomplete="off" />
+      <button id="chatSendBtn" class="chat-send-btn" title="Send">➤</button>
+    </div>
+  </section>
+
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
   <script src="app.js?v=14"></script>
+  <script src="chatbot.js?v=1"></script>
 </body>
 </html>

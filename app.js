@@ -445,11 +445,9 @@ const CITIES = {
     quickChips: ["Rajiv Chowk", "Kashmere Gate", "Hauz Khas", "New Delhi", "Botanical Garden"],
     serviceDays: [
       { value: "auto", label: "Auto (Today)" },
-      { value: "weekday", label: "Weekday (Mon–Fri)" },
-      { value: "saturday", label: "Saturday" },
-      { value: "sunday", label: "Sunday" },
+      { value: "weekday", label: "Daily Schedule (Mon–Sun)" },
     ],
-    getAutoService: (day) => (day === 0 ? "sunday" : day === 6 ? "saturday" : "weekday"),
+    getAutoService: () => "weekday",
   },
   kochi: {
     id: "kochi",
@@ -597,7 +595,13 @@ function getEffectiveServiceDay() {
   const now = new Date();
   const utcMs = now.getTime() + now.getTimezoneOffset() * 60000;
   const ist = new Date(utcMs + 5.5 * 3600000);
-  return CITIES[currentCityId].getAutoService(ist.getDay());
+  const autoSvc = CITIES[currentCityId].getAutoService(ist.getDay());
+  if (metroData?.trips?.length && !metroData.trips.some((t) => t.s === autoSvc)) {
+    const counts = {};
+    for (const t of metroData.trips) counts[t.s] = (counts[t.s] || 0) + 1;
+    return Object.entries(counts).sort((a, b) => b[1] - a[1])[0]?.[0] || autoSvc;
+  }
+  return autoSvc;
 }
 
 function formatClock(sec) {
@@ -1815,6 +1819,7 @@ function renderServiceOptions() {
 async function loadCityData(cityId) {
   if (!cityCache[cityId]) {
     const resp = await fetch(CITIES[cityId].dataUrl);
+    if (!resp.ok) throw new Error(`Failed to load ${cityId} data (${resp.status})`);
     cityCache[cityId] = await resp.json();
   }
   return cityCache[cityId];
@@ -1846,8 +1851,12 @@ function closeCityDropdown() {
 
 async function switchCity(cityId, { isAutoDetect = false } = {}) {
   if (!CITIES[cityId]) return;
+  const nextData = await loadCityData(cityId);
+
   if (!isAutoDetect) userManuallySelectedCity = true;
   currentCityId = cityId;
+  metroData = nextData;
+  activeLines = new Set(Object.keys(metroData.routes));
   updateCityDropdownUI();
   closeCityDropdown();
 
@@ -1861,9 +1870,6 @@ async function switchCity(cityId, { isAutoDetect = false } = {}) {
   preFocusView = null;
   document.getElementById("sidePanel").classList.add("hidden");
   document.getElementById("panelBody").scrollTop = 0;
-
-  metroData = await loadCityData(cityId);
-  activeLines = new Set(Object.keys(metroData.routes));
 
   renderQuickChips();
   renderServiceOptions();
@@ -2138,3 +2144,130 @@ function detectNearestCity() {
 }
 
 init();
+
+window.MetroPulseApp = {
+  getState: () => ({
+    currentCityId,
+    cities: CITIES,
+    metroData,
+    simSec,
+    simMode,
+    simSpeed,
+    selectedService,
+    effectiveServiceDay: metroData ? getEffectiveServiceDay() : null,
+    activeLines: Array.from(activeLines),
+    lang,
+    isDark,
+    userLocation,
+  }),
+  switchCity: (cityId) => switchCity(cityId, { isAutoDetect: false }),
+  openStation: (stationId, activeTabLine = null) => openStationPanel(stationId, activeTabLine),
+  openLine: (routeId) => openLinePanel(routeId),
+  openDepot: (depotId) => openDepotPanel(depotId),
+  openTrain: (tripId, follow = false) => {
+    openTrainPanel(tripId);
+    if (follow) {
+      followTrainId = tripId;
+      const btn = document.getElementById("followTrainBtn");
+      if (btn) btn.textContent = "Following this train (click to stop)";
+      tickSimulation(true);
+    }
+  },
+  setLineFilter: (lineIds) => {
+    if (!metroData) return;
+    activeLines = new Set(lineIds.filter((id) => metroData.routes[id]));
+    map?.getSource("metro-lines")?.setData(buildLinesGeoJSON());
+    map?.getSource("metro-stations")?.setData(buildStationsGeoJSON());
+    map?.getSource("metro-depots")?.setData(buildDepotsGeoJSON());
+    tickSimulation(true);
+  },
+  setLayerVisibility: (layerKey, visible) => {
+    const mapIds = {
+      trains: "layerTrains",
+      lines: "layerLines",
+      stations: "layerStations",
+      labels: "layerLabels",
+      depots: "layerDepots",
+    };
+    const cb = document.getElementById(mapIds[layerKey]);
+    if (!cb) return false;
+    cb.checked = Boolean(visible);
+    applyLayerVisibility();
+    return true;
+  },
+  setSimTime: (secOrNull) => {
+    if (secOrNull === null) {
+      document.getElementById("resetLiveBtn")?.click();
+      return;
+    }
+    simMode = "scrub";
+    simSec = Math.max(0, Math.min(86400, Number(secOrNull)));
+    const scrubber = document.getElementById("timeScrubber");
+    if (scrubber) scrubber.value = String(Math.max(18000, Math.min(86400, simSec)));
+    const label = document.getElementById("scrubTimeLabel");
+    if (label) label.textContent = formatHHMM(simSec);
+    tickSimulation(true);
+  },
+  setSimSpeed: (speed) => {
+    const valid = [1, 10, 60].includes(Number(speed)) ? Number(speed) : 1;
+    simSpeed = valid;
+    if (simSpeed > 1) simMode = "scrub";
+    document.querySelectorAll("#speedBtns button").forEach((b) => {
+      b.classList.toggle("active", Number(b.dataset.speed) === valid);
+    });
+    const badge = document.getElementById("speedBadge");
+    if (badge) badge.textContent = `${valid}×`;
+  },
+  setServiceDay: (svc) => {
+    const sel = document.getElementById("serviceSelect");
+    if (!sel) return false;
+    const exists = Array.from(sel.options).some((o) => o.value === svc);
+    if (!exists) return false;
+    selectedService = svc;
+    sel.value = svc;
+    tickSimulation(true);
+    return true;
+  },
+  setTheme: (dark) => {
+    if (Boolean(dark) !== isDark) {
+      document.getElementById("themeToggleBtn")?.click();
+    }
+  },
+  setLanguage: (targetLang) => {
+    if (targetLang !== "en" && targetLang !== "regional") return;
+    lang = targetLang;
+    updateI18n();
+  },
+  locateUser: () =>
+    new Promise((resolve, reject) => {
+      if (userLocation) return resolve(userLocation);
+      if (!navigator.geolocation) return reject(new Error("Geolocation not supported"));
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          userLocation = [pos.coords.longitude, pos.coords.latitude];
+          map?.getSource("user-location")?.setData(buildUserLocationGeoJSON());
+          map?.flyTo({ center: userLocation, zoom: 14.5 });
+          resolve(userLocation);
+        },
+        (err) => reject(err),
+        { enableHighAccuracy: true, timeout: 10000 }
+      );
+    }),
+  flyTo: (lon, lat, zoom = 14) => {
+    map?.flyTo({ center: [lon, lat], zoom });
+  },
+  openAbout: () => document.getElementById("aboutModal")?.classList.remove("hidden"),
+  closeSidePanel: () => {
+    document.getElementById("sidePanel")?.classList.add("hidden");
+    clearSelection(true);
+  },
+  helpers: {
+    computeActiveTrains,
+    getStationName,
+    getDepotName,
+    getTripHeadsign,
+    formatHHMM,
+    formatClock,
+    haversineKm,
+  },
+};
