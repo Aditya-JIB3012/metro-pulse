@@ -1028,8 +1028,11 @@ body.dark .maplibregl-ctrl-attrib a {
     width: auto;
   }
 
-  /* Prevent iOS Safari from auto-zooming the page when tapping inputs */
+  /* Prevent iOS Safari / mobile browsers from auto-zooming the page when tapping inputs */
   #searchInput,
+  #chatInput,
+  #aiKeyInput,
+  #aiProviderSelect,
   .control-row select {
     font-size: 16px;
   }

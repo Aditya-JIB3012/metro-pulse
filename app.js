@@ -2003,7 +2003,6 @@ async function init() {
 
   function dismissWelcome() {
     document.getElementById("welcomeModal").classList.add("hidden");
-    try { localStorage.setItem("metro_welcome_seen", "1"); } catch (_) {}
     detectNearestCity();
   }
 
@@ -2016,13 +2015,7 @@ async function init() {
     if (e.target.id === "welcomeModal") dismissWelcome();
   });
 
-  try {
-    if (!localStorage.getItem("metro_welcome_seen")) {
-      document.getElementById("welcomeModal").classList.remove("hidden");
-    }
-  } catch (_) {
-    document.getElementById("welcomeModal").classList.remove("hidden");
-  }
+  document.getElementById("welcomeModal").classList.remove("hidden");
 
   document.getElementById("aboutModal").addEventListener("click", (e) => {
     if (e.target.id === "aboutModal") {
